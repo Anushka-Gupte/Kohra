@@ -1,0 +1,202 @@
+[
+  {
+    "code": "NDLS",
+    "name": "New Delhi",
+    "state": "Delhi",
+    "lat": 28.6429,
+    "lon": 77.2191,
+    "corridors": ["DEL-HWH", "DEL-GKP", "DEL-ASR", "DEL-BPL"],
+    "fog_proneness": 0.90,
+    "is_chokepoint": true
+  },
+  {
+    "code": "ANVT",
+    "name": "Anand Vihar Terminal",
+    "state": "Delhi",
+    "lat": 28.6469,
+    "lon": 77.3160,
+    "corridors": ["DEL-HWH", "DEL-GKP"],
+    "fog_proneness": 0.90,
+    "is_chokepoint": false
+  },
+  {
+    "code": "GZB",
+    "name": "Ghaziabad Junction",
+    "state": "Uttar Pradesh",
+    "lat": 28.6498,
+    "lon": 77.4282,
+    "corridors": ["DEL-HWH", "DEL-GKP", "DEL-ASR"],
+    "fog_proneness": 0.92,
+    "is_chokepoint": false
+  },
+  {
+    "code": "ALJN",
+    "name": "Aligarh Junction",
+    "state": "Uttar Pradesh",
+    "lat": 27.8912,
+    "lon": 78.0752,
+    "corridors": ["DEL-HWH", "DEL-GKP"],
+    "fog_proneness": 0.95,
+    "is_chokepoint": false
+  },
+  {
+    "code": "TDL",
+    "name": "Tundla Junction",
+    "state": "Uttar Pradesh",
+    "lat": 27.2063,
+    "lon": 78.2348,
+    "corridors": ["DEL-HWH", "DEL-GKP"],
+    "fog_proneness": 0.96,
+    "is_chokepoint": false
+  },
+  {
+    "code": "CNB",
+    "name": "Kanpur Central",
+    "state": "Uttar Pradesh",
+    "lat": 26.4539,
+    "lon": 80.3510,
+    "corridors": ["DEL-HWH", "DEL-GKP"],
+    "fog_proneness": 0.98,
+    "is_chokepoint": true
+  },
+  {
+    "code": "PRYJ",
+    "name": "Prayagraj Junction",
+    "state": "Uttar Pradesh",
+    "lat": 25.4448,
+    "lon": 81.8300,
+    "corridors": ["DEL-HWH"],
+    "fog_proneness": 0.93,
+    "is_chokepoint": true
+  },
+  {
+    "code": "BSB",
+    "name": "Varanasi Junction",
+    "state": "Uttar Pradesh",
+    "lat": 25.3268,
+    "lon": 82.9866,
+    "corridors": ["DEL-HWH"],
+    "fog_proneness": 0.88,
+    "is_chokepoint": false
+  },
+  {
+    "code": "DDU",
+    "name": "Pt. Deen Dayal Upadhyaya Junction",
+    "state": "Uttar Pradesh",
+    "lat": 25.2804,
+    "lon": 83.1190,
+    "corridors": ["DEL-HWH"],
+    "fog_proneness": 0.89,
+    "is_chokepoint": false
+  },
+  {
+    "code": "PNBE",
+    "name": "Patna Junction",
+    "state": "Bihar",
+    "lat": 25.6033,
+    "lon": 85.1376,
+    "corridors": ["DEL-HWH"],
+    "fog_proneness": 0.87,
+    "is_chokepoint": false
+  },
+  {
+    "code": "HWH",
+    "name": "Howrah Junction",
+    "state": "West Bengal",
+    "lat": 22.5839,
+    "lon": 88.3426,
+    "corridors": ["DEL-HWH"],
+    "fog_proneness": 0.45,
+    "is_chokepoint": false
+  },
+  {
+    "code": "MB",
+    "name": "Moradabad Junction",
+    "state": "Uttar Pradesh",
+    "lat": 28.8286,
+    "lon": 78.7652,
+    "corridors": ["DEL-GKP"],
+    "fog_proneness": 0.94,
+    "is_chokepoint": false
+  },
+  {
+    "code": "LKO",
+    "name": "Lucknow Charbagh NR",
+    "state": "Uttar Pradesh",
+    "lat": 26.8318,
+    "lon": 80.9191,
+    "corridors": ["DEL-GKP"],
+    "fog_proneness": 0.94,
+    "is_chokepoint": true
+  },
+  {
+    "code": "GKP",
+    "name": "Gorakhpur Junction",
+    "state": "Uttar Pradesh",
+    "lat": 26.7606,
+    "lon": 83.3812,
+    "corridors": ["DEL-GKP"],
+    "fog_proneness": 0.91,
+    "is_chokepoint": false
+  },
+  {
+    "code": "UMB",
+    "name": "Ambala Cantt Junction",
+    "state": "Haryana",
+    "lat": 30.3378,
+    "lon": 76.8289,
+    "corridors": ["DEL-ASR"],
+    "fog_proneness": 0.93,
+    "is_chokepoint": true
+  },
+  {
+    "code": "LDH",
+    "name": "Ludhiana Junction",
+    "state": "Punjab",
+    "lat": 30.9120,
+    "lon": 75.8473,
+    "corridors": ["DEL-ASR"],
+    "fog_proneness": 0.94,
+    "is_chokepoint": false
+  },
+  {
+    "code": "ASR",
+    "name": "Amritsar Junction",
+    "state": "Punjab",
+    "lat": 31.6331,
+    "lon": 74.8672,
+    "corridors": ["DEL-ASR"],
+    "fog_proneness": 0.95,
+    "is_chokepoint": false
+  },
+  {
+    "code": "AGC",
+    "name": "Agra Cantt",
+    "state": "Uttar Pradesh",
+    "lat": 27.1578,
+    "lon": 77.9896,
+    "corridors": ["DEL-BPL"],
+    "fog_proneness": 0.89,
+    "is_chokepoint": true
+  },
+  {
+    "code": "VGLJ",
+    "name": "Virangana Lakshmibai Jhansi Junction",
+    "state": "Uttar Pradesh",
+    "lat": 25.4426,
+    "lon": 78.5535,
+    "corridors": ["DEL-BPL"],
+    "fog_proneness": 0.72,
+    "is_chokepoint": false
+  },
+  {
+    "code": "BPL",
+    "name": "Bhopal Junction",
+    "state": "Madhya Pradesh",
+    "lat": 23.2673,
+    "lon": 77.4131,
+    "corridors": ["DEL-BPL"],
+    "fog_proneness": 0.55,
+    "is_chokepoint": false
+  }
+]

@@ -1,4 +1,3 @@
-# Runtime dependencies packaged for AWS Lambda (keep minimal for fast cold starts)
-boto3>=1.35.0
-pydantic>=2.9.0
-requests>=2.32.0
+# Runtime dependencies packaged for AWS Lambda.
+# Intentionally kept pure-Python / stdlib-first (boto3 is preinstalled in AWS Lambda Python 3.13)
+# so `sam build` succeeds natively on Windows without Docker Desktop or Linux wheel compilation.

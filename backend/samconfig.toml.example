@@ -7,4 +7,4 @@ region = "ap-south-1"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
 resolve_s3 = true
-parameter_overrides = "EnvironmentName=dev DataMode=SIMULATED RailRadarMonthlySoftCap=85"
+parameter_overrides = "EnvironmentName=dev DataMode=SIMULATED RailRadarMonthlySoftCap=425 RailRadarMaxReqPerMin=20"

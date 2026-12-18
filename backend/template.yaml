@@ -16,8 +16,12 @@ Parameters:
     Description: SIMULATED uses 0 RailRadar calls; LIVE enables quota-guarded calls.
   RailRadarMonthlySoftCap:
     Type: Number
-    Default: 85
-    Description: Soft monthly cap reserving 15 of 100 calls for final demo video.
+    Default: 425
+    Description: Soft monthly cap reserving 75 of 500 calls for final demo video.
+  RailRadarMaxReqPerMin:
+    Type: Number
+    Default: 20
+    Description: Client-side rate limit safely below RailRadar's 30 req/min limit.
 
 Globals:
   Function:
@@ -31,6 +35,7 @@ Globals:
         ENV_NAME: !Ref EnvironmentName
         DATA_MODE: !Ref DataMode
         RAILRADAR_MONTHLY_SOFT_CAP: !Ref RailRadarMonthlySoftCap
+        RAILRADAR_MAX_REQ_PER_MIN: !Ref RailRadarMaxReqPerMin
 
 Resources:
   # Phase 3 will add:

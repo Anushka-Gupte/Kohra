@@ -16,7 +16,7 @@
 
 1. **Curated Static Dataset (`data/` → S3):** ~45 North India fog-corridor trains, 20 major junctions, schedules, and rake-pairing links (**0 API calls**).
 2. **Open-Meteo Weather API:** Live 48-hour visibility/dew-point forecasts across 20 corridor junctions polled every 3 hours (~**160 reqs/day** out of 10,000 free/day) + Historical Archive for ML training.
-3. **RailRadar Live API (100 reqs/month limit):** Strictly on-demand + **Station-Board Fan-Out** (`GET /v1/stations/{code}/live`) + 4–6h DynamoDB caching + atomic monthly quota guard reserving 15 calls for the final demo.
+3. **RailRadar Live API (500 reqs/month, 30 reqs/min):** Strictly on-demand + **Station-Board Fan-Out** (`GET /v1/stations/{code}/live`) + 4h DynamoDB caching + atomic monthly quota guard (`425` soft cap, reserving `75` calls for the final demo).
 
 ## Repository Layout
 
@@ -43,7 +43,7 @@ Kohra/
 ## Build Phases
 
 - [x] **Phase 0:** Environment Check, AWS Cost Guardrails & Monorepo Setup
-- [ ] **Phase 1:** Data Foundation, Curated North India Corridors, Open-Meteo & RailRadar Adapter
+- [x] **Phase 1:** Data Foundation, Curated North India Corridors, Open-Meteo & RailRadar Adapter
 - [ ] **Phase 2:** Tomorrow's Delay Prediction Engine & Alternative Route Recommender
 - [ ] **Phase 3:** Serverless AWS Backend (`SAM` + `Lambda` + `DynamoDB` + `EventBridge` + `SNS`)
 - [ ] **Phase 4:** Fog Mode Web App (`React + Vite + Tailwind`) on AWS Amplify

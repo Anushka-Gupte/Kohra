@@ -1,0 +1,612 @@
+[
+  {
+    "number": "12302",
+    "name": "Howrah Rajdhani Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "RAJDHANI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "HWH",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "16:50", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "21:32", "dep": "21:37", "day": 1, "km": 440},
+      {"station": "PRYJ", "arr": "23:43", "dep": "23:45", "day": 1, "km": 635},
+      {"station": "DDU", "arr": "01:35", "dep": "01:45", "day": 2, "km": 787},
+      {"station": "HWH", "arr": "09:55", "dep": null, "day": 2, "km": 1451}
+    ]
+  },
+  {
+    "number": "12301",
+    "name": "New Delhi Rajdhani Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "RAJDHANI",
+    "direction": "UP",
+    "origin": "HWH",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "HWH", "arr": null, "dep": "16:50", "day": 1, "km": 0},
+      {"station": "DDU", "arr": "00:55", "dep": "01:05", "day": 2, "km": 664},
+      {"station": "PRYJ", "arr": "02:43", "dep": "02:45", "day": 2, "km": 816},
+      {"station": "CNB", "arr": "04:50", "dep": "04:55", "day": 2, "km": 1011},
+      {"station": "NDLS", "arr": "10:05", "dep": null, "day": 2, "km": 1451}
+    ]
+  },
+  {
+    "number": "12310",
+    "name": "Tejas Rajdhani Express (Patna)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "RAJDHANI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "PNBE",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "17:10", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "21:52", "dep": "21:57", "day": 1, "km": 440},
+      {"station": "PRYJ", "arr": "00:02", "dep": "00:04", "day": 2, "km": 635},
+      {"station": "DDU", "arr": "01:57", "dep": "02:07", "day": 2, "km": 787},
+      {"station": "PNBE", "arr": "04:40", "dep": null, "day": 2, "km": 999}
+    ]
+  },
+  {
+    "number": "12309",
+    "name": "Tejas Rajdhani Express (New Delhi)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "RAJDHANI",
+    "direction": "UP",
+    "origin": "PNBE",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "PNBE", "arr": null, "dep": "19:35", "day": 1, "km": 0},
+      {"station": "DDU", "arr": "22:12", "dep": "22:22", "day": 1, "km": 212},
+      {"station": "PRYJ", "arr": "00:10", "dep": "00:12", "day": 2, "km": 364},
+      {"station": "CNB", "arr": "02:15", "dep": "02:20", "day": 2, "km": 559},
+      {"station": "NDLS", "arr": "07:40", "dep": null, "day": 2, "km": 999}
+    ]
+  },
+  {
+    "number": "22436",
+    "name": "New Delhi - Varanasi Vande Bharat Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BSB",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "06:00", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "10:08", "dep": "10:10", "day": 1, "km": 440},
+      {"station": "PRYJ", "arr": "12:08", "dep": "12:10", "day": 1, "km": 635},
+      {"station": "BSB", "arr": "14:00", "dep": null, "day": 1, "km": 759}
+    ]
+  },
+  {
+    "number": "22435",
+    "name": "Varanasi - New Delhi Vande Bharat Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "UP",
+    "origin": "BSB",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BSB", "arr": null, "dep": "15:00", "day": 1, "km": 0},
+      {"station": "PRYJ", "arr": "16:30", "dep": "16:32", "day": 1, "km": 124},
+      {"station": "CNB", "arr": "18:30", "dep": "18:32", "day": 1, "km": 319},
+      {"station": "NDLS", "arr": "23:00", "dep": null, "day": 1, "km": 759}
+    ]
+  },
+  {
+    "number": "22416",
+    "name": "New Delhi - Varanasi Vande Bharat (Afternoon)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BSB",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "15:00", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "19:08", "dep": "19:10", "day": 1, "km": 440},
+      {"station": "PRYJ", "arr": "21:11", "dep": "21:13", "day": 1, "km": 635},
+      {"station": "BSB", "arr": "23:05", "dep": null, "day": 1, "km": 759}
+    ]
+  },
+  {
+    "number": "22415",
+    "name": "Varanasi - New Delhi Vande Bharat (Morning)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "UP",
+    "origin": "BSB",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BSB", "arr": null, "dep": "06:00", "day": 1, "km": 0},
+      {"station": "PRYJ", "arr": "07:30", "dep": "07:32", "day": 1, "km": 124},
+      {"station": "CNB", "arr": "09:26", "dep": "09:28", "day": 1, "km": 319},
+      {"station": "NDLS", "arr": "14:05", "dep": null, "day": 1, "km": 759}
+    ]
+  },
+  {
+    "number": "12560",
+    "name": "Shiv Ganga Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BSB",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "20:05", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "01:00", "dep": "01:05", "day": 2, "km": 440},
+      {"station": "PRYJ", "arr": "03:45", "dep": "03:55", "day": 2, "km": 635},
+      {"station": "BSB", "arr": "06:10", "dep": null, "day": 2, "km": 759}
+    ]
+  },
+  {
+    "number": "12559",
+    "name": "Shiv Ganga Express (Up)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "BSB",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BSB", "arr": null, "dep": "22:15", "day": 1, "km": 0},
+      {"station": "PRYJ", "arr": "00:30", "dep": "00:35", "day": 2, "km": 124},
+      {"station": "CNB", "arr": "02:45", "dep": "02:50", "day": 2, "km": 319},
+      {"station": "NDLS", "arr": "08:25", "dep": null, "day": 2, "km": 759}
+    ]
+  },
+  {
+    "number": "12418",
+    "name": "Prayagraj Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "PRYJ",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "22:10", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "22:50", "dep": "22:52", "day": 1, "km": 25},
+      {"station": "ALJN", "arr": "23:55", "dep": "23:57", "day": 1, "km": 131},
+      {"station": "CNB", "arr": "04:15", "dep": "04:20", "day": 2, "km": 440},
+      {"station": "PRYJ", "arr": "07:00", "dep": null, "day": 2, "km": 635}
+    ]
+  },
+  {
+    "number": "12417",
+    "name": "Prayagraj Express (Up)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "PRYJ",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "PRYJ", "arr": null, "dep": "22:10", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "00:25", "dep": "00:30", "day": 2, "km": 195},
+      {"station": "ALJN", "arr": "04:15", "dep": "04:17", "day": 2, "km": 504},
+      {"station": "GZB", "arr": "06:10", "dep": "06:12", "day": 2, "km": 610},
+      {"station": "NDLS", "arr": "07:00", "dep": null, "day": 2, "km": 635}
+    ]
+  },
+  {
+    "number": "12394",
+    "name": "Sampoorna Kranti Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "PNBE",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "17:30", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "22:25", "dep": "22:30", "day": 1, "km": 440},
+      {"station": "PRYJ", "arr": "01:05", "dep": "01:10", "day": 2, "km": 635},
+      {"station": "DDU", "arr": "03:20", "dep": "03:30", "day": 2, "km": 787},
+      {"station": "PNBE", "arr": "06:35", "dep": null, "day": 2, "km": 999}
+    ]
+  },
+  {
+    "number": "12393",
+    "name": "Sampoorna Kranti Express (Up)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "PNBE",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "PNBE", "arr": null, "dep": "19:25", "day": 1, "km": 0},
+      {"station": "DDU", "arr": "22:25", "dep": "22:35", "day": 1, "km": 212},
+      {"station": "PRYJ", "arr": "00:35", "dep": "00:40", "day": 2, "km": 364},
+      {"station": "CNB", "arr": "03:00", "dep": "03:05", "day": 2, "km": 559},
+      {"station": "NDLS", "arr": "07:55", "dep": null, "day": 2, "km": 999}
+    ]
+  },
+  {
+    "number": "12802",
+    "name": "Purushottam Express",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "DDU",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "22:40", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "23:18", "dep": "23:20", "day": 1, "km": 25},
+      {"station": "TDL", "arr": "01:15", "dep": "01:20", "day": 2, "km": 204},
+      {"station": "CNB", "arr": "04:00", "dep": "04:05", "day": 2, "km": 440},
+      {"station": "PRYJ", "arr": "06:55", "dep": "07:00", "day": 2, "km": 635},
+      {"station": "DDU", "arr": "09:50", "dep": null, "day": 2, "km": 787}
+    ]
+  },
+  {
+    "number": "12801",
+    "name": "Purushottam Express (Up)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "DDU",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "DDU", "arr": null, "dep": "16:50", "day": 1, "km": 0},
+      {"station": "PRYJ", "arr": "19:20", "dep": "19:25", "day": 1, "km": 152},
+      {"station": "CNB", "arr": "21:55", "dep": "22:00", "day": 1, "km": 347},
+      {"station": "TDL", "arr": "00:55", "dep": "01:00", "day": 2, "km": 583},
+      {"station": "GZB", "arr": "03:18", "dep": "03:20", "day": 2, "km": 762},
+      {"station": "NDLS", "arr": "04:00", "dep": null, "day": 2, "km": 787}
+    ]
+  },
+  {
+    "number": "12430",
+    "name": "New Delhi - Lucknow AC Superfast",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "LKO",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "23:25", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "00:03", "dep": "00:05", "day": 2, "km": 25},
+      {"station": "MB", "arr": "02:30", "dep": "02:38", "day": 2, "km": 161},
+      {"station": "LKO", "arr": "07:25", "dep": null, "day": 2, "km": 493}
+    ]
+  },
+  {
+    "number": "12429",
+    "name": "Lucknow - New Delhi AC Superfast",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "LKO",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "LKO", "arr": null, "dep": "23:30", "day": 1, "km": 0},
+      {"station": "MB", "arr": "04:30", "dep": "04:38", "day": 2, "km": 332},
+      {"station": "GZB", "arr": "06:45", "dep": "06:47", "day": 2, "km": 468},
+      {"station": "NDLS", "arr": "07:30", "dep": null, "day": 2, "km": 493}
+    ]
+  },
+  {
+    "number": "82502",
+    "name": "IRCTC Tejas Express (Lucknow)",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SHATABDI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "LKO",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "15:40", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "16:12", "dep": "16:14", "day": 1, "km": 25},
+      {"station": "CNB", "arr": "20:35", "dep": "20:40", "day": 1, "km": 440},
+      {"station": "LKO", "arr": "22:05", "dep": null, "day": 1, "km": 512}
+    ]
+  },
+  {
+    "number": "82501",
+    "name": "IRCTC Tejas Express (New Delhi)",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SHATABDI",
+    "direction": "UP",
+    "origin": "LKO",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "LKO", "arr": null, "dep": "06:10", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "07:20", "dep": "07:25", "day": 1, "km": 72},
+      {"station": "GZB", "arr": "11:43", "dep": "11:45", "day": 1, "km": 487},
+      {"station": "NDLS", "arr": "12:25", "dep": null, "day": 1, "km": 512}
+    ]
+  },
+  {
+    "number": "12004",
+    "name": "Lucknow Swarna Shatabdi Express",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SHATABDI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "LKO",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "06:10", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "06:38", "dep": "06:40", "day": 1, "km": 25},
+      {"station": "ALJN", "arr": "07:50", "dep": "07:52", "day": 1, "km": 131},
+      {"station": "TDL", "arr": "08:48", "dep": "08:50", "day": 1, "km": 204},
+      {"station": "CNB", "arr": "11:23", "dep": "11:28", "day": 1, "km": 440},
+      {"station": "LKO", "arr": "12:55", "dep": null, "day": 1, "km": 512}
+    ]
+  },
+  {
+    "number": "12003",
+    "name": "New Delhi Swarna Shatabdi Express",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SHATABDI",
+    "direction": "UP",
+    "origin": "LKO",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "LKO", "arr": null, "dep": "15:30", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "16:45", "dep": "16:50", "day": 1, "km": 72},
+      {"station": "TDL", "arr": "19:20", "dep": "19:22", "day": 1, "km": 308},
+      {"station": "ALJN", "arr": "20:15", "dep": "20:17", "day": 1, "km": 381},
+      {"station": "GZB", "arr": "21:38", "dep": "21:40", "day": 1, "km": 487},
+      {"station": "NDLS", "arr": "22:25", "dep": null, "day": 1, "km": 512}
+    ]
+  },
+  {
+    "number": "12556",
+    "name": "Gorakhdham Superfast Express",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "GKP",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "21:25", "day": 1, "km": 0},
+      {"station": "CNB", "arr": "03:05", "dep": "03:10", "day": 2, "km": 440},
+      {"station": "LKO", "arr": "04:55", "dep": "05:05", "day": 2, "km": 512},
+      {"station": "GKP", "arr": "09:45", "dep": null, "day": 2, "km": 782}
+    ]
+  },
+  {
+    "number": "12555",
+    "name": "Gorakhdham Superfast Express (Up)",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "GKP",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "GKP", "arr": null, "dep": "16:35", "day": 1, "km": 0},
+      {"station": "LKO", "arr": "21:25", "dep": "21:35", "day": 1, "km": 270},
+      {"station": "CNB", "arr": "23:18", "dep": "23:23", "day": 1, "km": 342},
+      {"station": "NDLS", "arr": "05:25", "dep": null, "day": 2, "km": 782}
+    ]
+  },
+  {
+    "number": "12013",
+    "name": "Amritsar Shatabdi Express",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "SHATABDI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "ASR",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "16:30", "day": 1, "km": 0},
+      {"station": "UMB", "arr": "18:55", "dep": "18:58", "day": 1, "km": 198},
+      {"station": "LDH", "arr": "20:22", "dep": "20:26", "day": 1, "km": 312},
+      {"station": "ASR", "arr": "22:35", "dep": null, "day": 1, "km": 448}
+    ]
+  },
+  {
+    "number": "12014",
+    "name": "New Delhi Shatabdi Express (Amritsar)",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "SHATABDI",
+    "direction": "UP",
+    "origin": "ASR",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "ASR", "arr": null, "dep": "04:55", "day": 1, "km": 0},
+      {"station": "LDH", "arr": "06:55", "dep": "07:00", "day": 1, "km": 136},
+      {"station": "UMB", "arr": "08:30", "dep": "08:33", "day": 1, "km": 250},
+      {"station": "NDLS", "arr": "11:02", "dep": null, "day": 1, "km": 448}
+    ]
+  },
+  {
+    "number": "12029",
+    "name": "Swarna Shatabdi Express (Amritsar)",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "SHATABDI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "ASR",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "07:20", "day": 1, "km": 0},
+      {"station": "UMB", "arr": "09:42", "dep": "09:45", "day": 1, "km": 198},
+      {"station": "LDH", "arr": "11:10", "dep": "11:14", "day": 1, "km": 312},
+      {"station": "ASR", "arr": "13:25", "dep": null, "day": 1, "km": 448}
+    ]
+  },
+  {
+    "number": "12030",
+    "name": "Swarna Shatabdi Express (New Delhi)",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "SHATABDI",
+    "direction": "UP",
+    "origin": "ASR",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "ASR", "arr": null, "dep": "16:50", "day": 1, "km": 0},
+      {"station": "LDH", "arr": "18:45", "dep": "18:50", "day": 1, "km": 136},
+      {"station": "UMB", "arr": "20:15", "dep": "20:18", "day": 1, "km": 250},
+      {"station": "NDLS", "arr": "22:50", "dep": null, "day": 1, "km": 448}
+    ]
+  },
+  {
+    "number": "12903",
+    "name": "Golden Temple Mail",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "EXPRESS",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "ASR",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "14:05", "day": 1, "km": 0},
+      {"station": "GZB", "arr": "14:55", "dep": "14:57", "day": 1, "km": 25},
+      {"station": "UMB", "arr": "19:05", "dep": "19:15", "day": 1, "km": 223},
+      {"station": "LDH", "arr": "20:55", "dep": "21:05", "day": 1, "km": 337},
+      {"station": "ASR", "arr": "23:45", "dep": null, "day": 1, "km": 473}
+    ]
+  },
+  {
+    "number": "12904",
+    "name": "Golden Temple Mail (Up)",
+    "corridor_id": "DEL-ASR",
+    "priority_tier": "EXPRESS",
+    "direction": "UP",
+    "origin": "ASR",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "ASR", "arr": null, "dep": "18:55", "day": 1, "km": 0},
+      {"station": "LDH", "arr": "21:10", "dep": "21:20", "day": 1, "km": 136},
+      {"station": "UMB", "arr": "22:55", "dep": "23:05", "day": 1, "km": 250},
+      {"station": "GZB", "arr": "02:50", "dep": "02:52", "day": 2, "km": 448},
+      {"station": "NDLS", "arr": "03:45", "dep": null, "day": 2, "km": 473}
+    ]
+  },
+  {
+    "number": "20172",
+    "name": "Delhi - Bhopal Vande Bharat Express",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BPL",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "14:40", "day": 1, "km": 0},
+      {"station": "AGC", "arr": "16:20", "dep": "16:22", "day": 1, "km": 195},
+      {"station": "VGLJ", "arr": "18:45", "dep": "18:50", "day": 1, "km": 410},
+      {"station": "BPL", "arr": "22:10", "dep": null, "day": 1, "km": 701}
+    ]
+  },
+  {
+    "number": "20171",
+    "name": "Bhopal - Delhi Vande Bharat Express",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "VANDE_BHARAT",
+    "direction": "UP",
+    "origin": "BPL",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BPL", "arr": null, "dep": "05:40", "day": 1, "km": 0},
+      {"station": "VGLJ", "arr": "08:46", "dep": "08:51", "day": 1, "km": 291},
+      {"station": "AGC", "arr": "11:23", "dep": "11:25", "day": 1, "km": 506},
+      {"station": "NDLS", "arr": "13:16", "dep": null, "day": 1, "km": 701}
+    ]
+  },
+  {
+    "number": "12002",
+    "name": "Bhopal Shatabdi Express",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "SHATABDI",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BPL",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "06:00", "day": 1, "km": 0},
+      {"station": "AGC", "arr": "07:50", "dep": "07:55", "day": 1, "km": 195},
+      {"station": "VGLJ", "arr": "10:45", "dep": "10:53", "day": 1, "km": 410},
+      {"station": "BPL", "arr": "14:25", "dep": null, "day": 1, "km": 701}
+    ]
+  },
+  {
+    "number": "12001",
+    "name": "New Delhi Shatabdi Express (Bhopal)",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "SHATABDI",
+    "direction": "UP",
+    "origin": "BPL",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BPL", "arr": null, "dep": "15:15", "day": 1, "km": 0},
+      {"station": "VGLJ", "arr": "18:35", "dep": "18:43", "day": 1, "km": 291},
+      {"station": "AGC", "arr": "21:20", "dep": "21:25", "day": 1, "km": 506},
+      {"station": "NDLS", "arr": "23:50", "dep": null, "day": 1, "km": 701}
+    ]
+  },
+  {
+    "number": "12622",
+    "name": "Tamil Nadu Express",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "SUPERFAST",
+    "direction": "DOWN",
+    "origin": "NDLS",
+    "destination": "BPL",
+    "stops": [
+      {"station": "NDLS", "arr": null, "dep": "21:05", "day": 1, "km": 0},
+      {"station": "AGC", "arr": "23:25", "dep": "23:30", "day": 1, "km": 195},
+      {"station": "VGLJ", "arr": "02:35", "dep": "02:43", "day": 2, "km": 410},
+      {"station": "BPL", "arr": "06:45", "dep": null, "day": 2, "km": 701}
+    ]
+  },
+  {
+    "number": "12621",
+    "name": "Tamil Nadu Express (Up)",
+    "corridor_id": "DEL-BPL",
+    "priority_tier": "SUPERFAST",
+    "direction": "UP",
+    "origin": "BPL",
+    "destination": "NDLS",
+    "stops": [
+      {"station": "BPL", "arr": null, "dep": "21:15", "day": 1, "km": 0},
+      {"station": "VGLJ", "arr": "00:55", "dep": "01:03", "day": 2, "km": 291},
+      {"station": "AGC", "arr": "03:45", "dep": "03:50", "day": 2, "km": 506},
+      {"station": "NDLS", "arr": "06:30", "dep": null, "day": 2, "km": 701}
+    ]
+  },
+  {
+    "number": "15003",
+    "name": "Chauri Chaura Express (Onward Connector)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "EXPRESS",
+    "direction": "DOWN",
+    "origin": "PRYJ",
+    "destination": "BSB",
+    "stops": [
+      {"station": "PRYJ", "arr": null, "dep": "09:15", "day": 1, "km": 0},
+      {"station": "BSB", "arr": "12:10", "dep": null, "day": 1, "km": 124}
+    ]
+  },
+  {
+    "number": "15160",
+    "name": "Sarnath Express (Afternoon Connector)",
+    "corridor_id": "DEL-HWH",
+    "priority_tier": "EXPRESS",
+    "direction": "DOWN",
+    "origin": "PRYJ",
+    "destination": "BSB",
+    "stops": [
+      {"station": "PRYJ", "arr": null, "dep": "13:30", "day": 1, "km": 0},
+      {"station": "BSB", "arr": "16:25", "dep": null, "day": 1, "km": 124}
+    ]
+  },
+  {
+    "number": "11110",
+    "name": "Lucknow - Jhansi Intercity Express",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "EXPRESS",
+    "direction": "DOWN",
+    "origin": "CNB",
+    "destination": "LKO",
+    "stops": [
+      {"station": "CNB", "arr": null, "dep": "06:30", "day": 1, "km": 0},
+      {"station": "LKO", "arr": "08:05", "dep": null, "day": 1, "km": 72}
+    ]
+  },
+  {
+    "number": "14204",
+    "name": "Kanpur - Lucknow Intercity (Midday Connector)",
+    "corridor_id": "DEL-GKP",
+    "priority_tier": "EXPRESS",
+    "direction": "DOWN",
+    "origin": "CNB",
+    "destination": "LKO",
+    "stops": [
+      {"station": "CNB", "arr": null, "dep": "11:45", "day": 1, "km": 0},
+      {"station": "LKO", "arr": "13:20", "dep": null, "day": 1, "km": 72}
+    ]
+  }
+]

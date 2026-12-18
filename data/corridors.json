@@ -1,0 +1,38 @@
+[
+  {
+    "corridor_id": "DEL-HWH",
+    "name": "Delhi - Kanpur - Prayagraj - Varanasi/Patna - Howrah",
+    "description": "Primary Indo-Gangetic Plain trunk route; highest December radiation fog intensity in India.",
+    "chokepoint_stations": ["NDLS", "CNB", "PRYJ"],
+    "stations": ["NDLS", "ANVT", "GZB", "ALJN", "TDL", "CNB", "PRYJ", "BSB", "DDU", "PNBE", "HWH"],
+    "historical_dec_avg_delay_min": 195,
+    "historical_severe_fog_delay_min": 420
+  },
+  {
+    "corridor_id": "DEL-GKP",
+    "name": "Delhi - Moradabad/Kanpur - Lucknow - Gorakhpur",
+    "description": "Awadh and Terai winter fog belt linking NCR to eastern Uttar Pradesh.",
+    "chokepoint_stations": ["NDLS", "CNB", "LKO"],
+    "stations": ["NDLS", "GZB", "MB", "ALJN", "TDL", "CNB", "LKO", "GKP"],
+    "historical_dec_avg_delay_min": 165,
+    "historical_severe_fog_delay_min": 360
+  },
+  {
+    "corridor_id": "DEL-ASR",
+    "name": "Delhi - Ambala - Ludhiana - Amritsar",
+    "description": "Punjab plain winter corridor prone to dense early-morning cold-wave fog.",
+    "chokepoint_stations": ["NDLS", "UMB"],
+    "stations": ["NDLS", "GZB", "UMB", "LDH", "ASR"],
+    "historical_dec_avg_delay_min": 135,
+    "historical_severe_fog_delay_min": 300
+  },
+  {
+    "corridor_id": "DEL-BPL",
+    "name": "Delhi - Agra - Jhansi - Bhopal",
+    "description": "Yamuna and Chambal winter corridor connecting Delhi to central India.",
+    "chokepoint_stations": ["NDLS", "AGC"],
+    "stations": ["NDLS", "AGC", "VGLJ", "BPL"],
+    "historical_dec_avg_delay_min": 120,
+    "historical_severe_fog_delay_min": 270
+  }
+]
