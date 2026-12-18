@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-image: radial-gradient(
+      circle at 50% -10%,
+      rgba(186, 230, 253, 0.45) 0%,
+      rgba(244, 247, 251, 0.9) 42%,
+      #f4f7fb 100%
+    );
+    background-attachment: fixed;
+  }
+}
+
+.frost-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-card backdrop-blur-sm;
+}

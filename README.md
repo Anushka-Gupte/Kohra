@@ -46,6 +46,6 @@ Kohra/
 - [x] **Phase 1:** Data Foundation, Curated North India Corridors, Open-Meteo & RailRadar Adapter
 - [x] **Phase 2:** Tomorrow's Delay Prediction Engine & Alternative Route Recommender
 - [x] **Phase 3:** Serverless AWS Backend (`SAM` + `Lambda` + `DynamoDB` + `EventBridge` + `SNS`)
-- [ ] **Phase 4:** Fog Mode Web App (`React + Vite + Tailwind`) on AWS Amplify
+- [x] **Phase 4:** Fog Mode Web App (`React + Vite + Tailwind`) on AWS Amplify
 - [ ] **Phase 5:** Strands Agents + Amazon Bedrock Travel Copilot Layer
 - [ ] **Phase 6:** End-to-End Verification, Cost Audit & Demo Video
