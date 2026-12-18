@@ -2,6 +2,7 @@ import { Bell, CheckCircle2, Mail, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Station, WatchedJourney } from '../types';
 import { formatFriendlyDateTime, stationName } from '../utils/format';
+import StarBorder from './StarBorder';
 
 interface Props {
   hasActiveJourney: boolean;
@@ -92,14 +93,27 @@ export function AlertWatchPanel({
               className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </div>
-          <button
+          <StarBorder
             type="submit"
+            theme="dark"
+            color="#7DD3FC"
+            trailColor="#38BDF8"
+            backgroundColor="#0F172A"
+            textColor="#FFFFFF"
+            borderColor="rgba(148, 163, 184, 0.25)"
+            radius={12}
+            thickness={1.4}
+            duration={3.8}
+            glow={0.65}
+            sparkle={true}
+            hover="lap"
+            clickPulse={true}
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="px-6 py-3 text-sm font-semibold"
           >
             <Bell className="h-4 w-4" />
             {saving ? 'Setting up alerts...' : 'Watch This Trip'}
-          </button>
+          </StarBorder>
         </form>
       ) : (
         <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
@@ -169,23 +183,47 @@ export function AlertWatchPanel({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <StarBorder
                       type="button"
+                      theme="light"
+                      color="#0284C7"
+                      trailColor="#38BDF8"
+                      backgroundColor="#FFFFFF"
+                      textColor="#075985"
+                      borderColor="rgba(125, 211, 252, 0.7)"
+                      radius={10}
+                      thickness={1.2}
+                      duration={4}
+                      glow={0.45}
+                      hover="lap"
+                      clickPulse={true}
                       disabled={sendingId === trip.journey_id}
                       onClick={() => handlePreview(trip.journey_id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-50 disabled:opacity-60"
+                      className="px-3 py-1.5 text-xs font-semibold"
                     >
                       <Send className="h-3.5 w-3.5" />
                       {sendingId === trip.journey_id ? 'Sending...' : 'Send Preview Email'}
-                    </button>
-                    <button
+                    </StarBorder>
+                    <StarBorder
                       type="button"
+                      theme="light"
+                      color="#E11D48"
+                      trailColor="#FDA4AF"
+                      backgroundColor="#FFFFFF"
+                      textColor="#64748B"
+                      borderColor="rgba(203, 213, 225, 0.8)"
+                      radius={10}
+                      thickness={1.2}
+                      duration={4.5}
+                      glow={0.35}
+                      hover="reveal"
+                      clickPulse={true}
                       onClick={() => onRemoveJourney(trip.journey_id)}
                       aria-label="Stop watching trip"
-                      className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      className="p-2"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </StarBorder>
                   </div>
                 </div>
               );

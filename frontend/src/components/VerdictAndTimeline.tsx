@@ -18,6 +18,7 @@ import {
 } from '../utils/format';
 import { FogWindowGraphic } from './FogWindowGraphic';
 import { JourneyTrackAnimation } from './JourneyTrackAnimation';
+import StarBorder from './StarBorder';
 
 interface Props {
   report: JourneyAnalysisReport;
@@ -128,23 +129,48 @@ export function VerdictAndTimeline({
         </span>
         <div className="flex items-center gap-2">
           {/* Idea #6: Share with Family / WhatsApp */}
-          <a
+          <StarBorder
+            as="a"
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/30"
+            theme="dark"
+            color="#FFFFFF"
+            trailColor="#BAE6FD"
+            backgroundColor="rgba(255, 255, 255, 0.18)"
+            textColor="#FFFFFF"
+            borderColor="rgba(255, 255, 255, 0.35)"
+            radius={999}
+            thickness={1.2}
+            duration={4.2}
+            glow={0.5}
+            hover="lap"
+            clickPulse={true}
+            className="px-3 py-1 text-[11px] font-semibold backdrop-blur-sm"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Share on WhatsApp
-          </a>
-          <button
+          </StarBorder>
+          <StarBorder
             type="button"
+            theme="dark"
+            color="#FFFFFF"
+            trailColor="#BAE6FD"
+            backgroundColor="rgba(255, 255, 255, 0.18)"
+            textColor="#FFFFFF"
+            borderColor="rgba(255, 255, 255, 0.35)"
+            radius={999}
+            thickness={1.2}
+            duration={4.2}
+            glow={0.5}
+            hover="lap"
+            clickPulse={true}
             onClick={() => void handleCopyFamilyUpdate()}
-            className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/30"
+            className="px-3 py-1 text-[11px] font-semibold backdrop-blur-sm"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied!' : 'Copy Family Update'}
-          </button>
+          </StarBorder>
         </div>
       </div>
 

@@ -17,6 +17,7 @@ import {
   stationFullLabel,
   stationName,
 } from '../utils/format';
+import StarBorder from './StarBorder';
 
 interface Props {
   stationsByCode: Record<string, Station>;
@@ -180,11 +181,24 @@ export function JourneyPlannerForm({
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
             </div>
-            <button
+            <StarBorder
               type="button"
+              theme="dark"
+              color="#7DD3FC"
+              trailColor="#38BDF8"
+              backgroundColor="#0F172A"
+              textColor="#FFFFFF"
+              borderColor="rgba(148, 163, 184, 0.25)"
+              radius={12}
+              thickness={1.4}
+              duration={4}
+              glow={0.65}
+              sparkle={true}
+              hover="lap"
+              clickPulse={true}
               disabled={lookingUp || trainInput.length !== 5}
               onClick={() => void handleLookupTrain()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="px-5 py-3 text-sm font-semibold"
             >
               {lookingUp ? (
                 <>
@@ -197,7 +211,7 @@ export function JourneyPlannerForm({
                   Find Train
                 </>
               )}
-            </button>
+            </StarBorder>
           </div>
 
           {lookupError && (
@@ -312,28 +326,39 @@ export function JourneyPlannerForm({
               </h2>
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/80 p-1 text-xs font-semibold">
               {(
                 [
                   { id: 'TRAIN', label: 'Train', icon: TrainFront },
                   { id: 'FLIGHT', label: 'Flight', icon: Plane },
                   { id: 'BUS', label: 'Bus / Other', icon: Bus },
                 ] as const
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setConnMode(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
-                    connMode === id
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              ))}
+              ).map(({ id, label, icon: Icon }) => {
+                const active = connMode === id;
+                return (
+                  <StarBorder
+                    key={id}
+                    type="button"
+                    theme={active ? 'dark' : 'light'}
+                    color={active ? '#BAE6FD' : '#0284C7'}
+                    trailColor={active ? '#38BDF8' : '#7DD3FC'}
+                    backgroundColor={active ? '#2563EB' : '#FFFFFF'}
+                    textColor={active ? '#FFFFFF' : '#475569'}
+                    borderColor={active ? 'rgba(191, 219, 254, 0.35)' : 'rgba(203, 213, 225, 0.7)'}
+                    radius={8}
+                    thickness={1.2}
+                    duration={4.5}
+                    glow={active ? 0.55 : 0.35}
+                    hover={active ? 'brighten' : 'reveal'}
+                    clickPulse={true}
+                    onClick={() => setConnMode(id)}
+                    className="px-3 py-1.5 text-xs font-semibold"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {label}
+                  </StarBorder>
+                );
+              })}
             </div>
           </div>
 
@@ -407,14 +432,27 @@ export function JourneyPlannerForm({
           <p className="text-xs text-slate-500">
             Powered by live train status and real hourly fog forecasts along your exact route.
           </p>
-          <button
+          <StarBorder
             type="submit"
+            theme="dark"
+            color="#E0F2FE"
+            trailColor="#38BDF8"
+            backgroundColor="#1D4ED8"
+            textColor="#FFFFFF"
+            borderColor="rgba(191, 219, 254, 0.35)"
+            radius={12}
+            thickness={1.5}
+            duration={3.5}
+            glow={0.7}
+            sparkle={true}
+            hover="lap"
+            clickPulse={true}
             disabled={loading || !loadedTrain}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="w-full px-6 py-3 text-sm font-semibold shadow-sm sm:w-auto"
           >
             {loading ? 'Checking live train & fog forecast...' : 'Check My Journey'}
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </StarBorder>
         </div>
       </form>
     </section>

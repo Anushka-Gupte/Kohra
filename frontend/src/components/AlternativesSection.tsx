@@ -5,6 +5,7 @@ import {
   formatDuration,
   friendlyAlternativeBadge,
 } from '../utils/format';
+import StarBorder from './StarBorder';
 
 interface Props {
   alternatives: AlternativeOption[];
@@ -128,18 +129,28 @@ export function AlternativesSection({
                 </div>
 
                 {alt.category !== 'CORRIDOR_ESCAPE' && (
-                  <button
+                  <StarBorder
                     type="button"
+                    theme={isPreviewing ? 'dark' : 'light'}
+                    color={isPreviewing ? '#E0F2FE' : '#0284C7'}
+                    trailColor={isPreviewing ? '#38BDF8' : '#7DD3FC'}
+                    backgroundColor={isPreviewing ? '#0369A1' : '#F8FAFC'}
+                    textColor={isPreviewing ? '#FFFFFF' : '#334155'}
+                    borderColor={
+                      isPreviewing ? 'rgba(186, 230, 253, 0.4)' : 'rgba(148, 163, 184, 0.4)'
+                    }
+                    radius={999}
+                    thickness={1.2}
+                    duration={3.8}
+                    glow={isPreviewing ? 0.65 : 0.45}
+                    hover="lap"
+                    clickPulse={true}
                     onClick={() => onPreviewBackup(isPreviewing ? null : alt)}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                      isPreviewing
-                        ? 'bg-sky-700 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-sky-100 hover:text-sky-800'
-                    }`}
+                    className="px-3 py-1 text-[11px] font-bold"
                   >
                     <Play className="h-3 w-3" />
                     {isPreviewing ? 'Showing on Track' : 'Preview on Track'}
-                  </button>
+                  </StarBorder>
                 )}
               </div>
             </div>

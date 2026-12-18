@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 import MaskedHeading from './MaskedHeading';
+import StarBorder from './StarBorder';
 
 interface Props {
   heavyFogActive?: boolean;
@@ -91,16 +92,25 @@ export function FullScreenHero({ heavyFogActive = false, onScrollToPlanner }: Pr
 
       {/* Bottom Scroll Down Cue */}
       <div className="relative z-20 flex justify-center pb-7">
-        <button
-          type="button"
+        <StarBorder
+          theme="light"
+          color="#0284C7"
+          trailColor="#38BDF8"
+          backgroundColor="rgba(255, 255, 255, 0.85)"
+          textColor="#334155"
+          borderColor="rgba(148, 163, 184, 0.4)"
+          radius={999}
+          thickness={1.4}
+          duration={3.6}
+          glow={0.55}
+          hover="lap"
+          clickPulse={true}
           onClick={onScrollToPlanner}
           aria-label="Scroll down to plan your trip"
-          className="group inline-flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
+          className="h-11 w-11 p-0 shadow-sm backdrop-blur-md"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur-md transition group-hover:translate-y-0.5 group-hover:bg-white">
-            <ArrowDown className="h-4 w-4 animate-bounce" />
-          </span>
-        </button>
+          <ArrowDown className="h-4 w-4 animate-bounce" />
+        </StarBorder>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { RotateCcw, Sparkles } from 'lucide-react';
 import type { AlternativeOption, ConnectionRisk, DelayPrediction, Station } from '../types';
 import { formatClockTime, formatDuration, stationName } from '../utils/format';
+import StarBorder from './StarBorder';
 
 interface Props {
   prediction: DelayPrediction;
@@ -59,14 +60,26 @@ export function JourneyTrackAnimation({
         </div>
 
         {isBackup ? (
-          <button
+          <StarBorder
             type="button"
+            theme="light"
+            color="#0284C7"
+            trailColor="#7DD3FC"
+            backgroundColor="#F8FAFC"
+            textColor="#334155"
+            borderColor="rgba(148, 163, 184, 0.45)"
+            radius={999}
+            thickness={1.2}
+            duration={4}
+            glow={0.45}
+            hover="lap"
+            clickPulse={true}
             onClick={onClearPreview}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100"
+            className="px-3 py-1 text-[11px] font-semibold"
           >
             <RotateCcw className="h-3 w-3" />
             Back to original train
-          </button>
+          </StarBorder>
         ) : (
           <span className="text-[11px] font-medium text-slate-500">
             {isSlowed
