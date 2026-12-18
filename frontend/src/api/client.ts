@@ -3,6 +3,7 @@ import type {
   CatalogResponse,
   CorridorsStatusResponse,
   JourneyAnalysisReport,
+  TrainLookupResponse,
   TriggerCheckResponse,
   WatchCreateResponse,
   WatchedJourney,
@@ -32,6 +33,10 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function fetchCatalog(): Promise<CatalogResponse> {
   return requestJson<CatalogResponse>('/api/catalog');
+}
+
+export function lookupTrainApi(trainNumber: string): Promise<TrainLookupResponse> {
+  return requestJson<TrainLookupResponse>(`/api/train/${encodeURIComponent(trainNumber.trim())}`);
 }
 
 export function fetchCorridorsStatus(

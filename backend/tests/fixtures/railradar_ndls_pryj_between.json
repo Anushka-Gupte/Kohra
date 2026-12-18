@@ -1,0 +1,1045 @@
+{
+  "success": true,
+  "data": {
+    "from": {
+      "code": "NDLS",
+      "name": "New Delhi"
+    },
+    "to": {
+      "code": "PRYJ",
+      "name": "Prayagraj Jn"
+    },
+    "trains": [
+      {
+        "train": {
+          "number": "22436",
+          "name": "New Delhi - Varanasi Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 119
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "06:00",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "12:08",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 368,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12398",
+          "name": "Mahabodhi Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "12:25",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "20:25",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 480,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "22416",
+          "name": "New Delhi - Varanasi Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "runDays": [
+            "mon",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 125
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "15:00",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "21:11",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 371,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "20408",
+          "name": "New Delhi - Ranchi Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "wed"
+          ],
+          "runningDaysBitmap": 4
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:10",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "22:58",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 408,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12454",
+          "name": "New Delhi - Ranchi Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "sat"
+          ],
+          "runningDaysBitmap": 32
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:10",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "22:58",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 408,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12878",
+          "name": "New Delhi - Ranchi Garib Rath Express",
+          "type": "Garib Rath Express",
+          "runDays": [
+            "tue",
+            "thu",
+            "sun"
+          ],
+          "runningDaysBitmap": 74
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:10",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "22:58",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 408,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12424",
+          "name": "New Delhi - Dibrugarh Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:20",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:08",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 408,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12306",
+          "name": "New Delhi - Howrah Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "fri"
+          ],
+          "runningDaysBitmap": 16
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:50",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:41",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12302",
+          "name": "New Delhi - Howrah Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 111
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "16:50",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:41",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "22812",
+          "name": "New Delhi - Bhubaneswar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "mon",
+            "fri"
+          ],
+          "runningDaysBitmap": 17
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:00",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:51",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "20818",
+          "name": "New Delhi - Bhubaneswar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "sun"
+          ],
+          "runningDaysBitmap": 64
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:00",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:51",
+          "day": 1,
+          "sequence": 92
+        },
+        "distance": 633.9,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "22824",
+          "name": "New Delhi - Bhubaneswar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "tue",
+            "wed",
+            "thu",
+            "sat"
+          ],
+          "runningDaysBitmap": 46
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:00",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "23:51",
+          "day": 1,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12310",
+          "name": "New Delhi - Rajendra Nagar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:10",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "00:01",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 411,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12382",
+          "name": "Poorva Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "fri"
+          ],
+          "runningDaysBitmap": 19
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:40",
+          "day": 1,
+          "sequence": 6
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "01:40",
+          "day": 2,
+          "sequence": 102
+        },
+        "distance": 634.9,
+        "duration": 480,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "12304",
+          "name": "Poorva Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "wed",
+            "thu",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 108
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "17:40",
+          "day": 1,
+          "sequence": 6
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "01:15",
+          "day": 2,
+          "sequence": 102
+        },
+        "distance": 634.9,
+        "duration": 455,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "12560",
+          "name": "Shiv Ganga Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "20:05",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "03:45",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 460,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "18634",
+          "name": "Magadh Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "21:05",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "06:15",
+          "day": 2,
+          "sequence": 93
+        },
+        "distance": 635,
+        "duration": 550,
+        "totalHaltsBetween": 5
+      },
+      {
+        "train": {
+          "number": "20802",
+          "name": "Magadh Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "21:05",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "06:15",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 550,
+        "totalHaltsBetween": 5
+      },
+      {
+        "train": {
+          "number": "12562",
+          "name": "Swatantrata Senani Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "21:15",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "05:15",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 480,
+        "totalHaltsBetween": 2
+      },
+      {
+        "train": {
+          "number": "27422",
+          "name": "New Delhi - Varanasi Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sun"
+          ],
+          "runningDaysBitmap": 95
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "21:40",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "05:05",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 445,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "12418",
+          "name": "Prayagraj Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "22:15",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:00",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 525,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "04164",
+          "name": "Narayanpur Bazar Special Fare Special",
+          "type": "Train on Demand",
+          "runDays": [
+            "mon",
+            "tue",
+            "fri"
+          ],
+          "runningDaysBitmap": 19
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "22:25",
+          "day": 1,
+          "sequence": 6
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "09:15",
+          "day": 2,
+          "sequence": 102
+        },
+        "distance": 634.9,
+        "duration": 650,
+        "totalHaltsBetween": 14
+      },
+      {
+        "train": {
+          "number": "02418",
+          "name": "Prayagraj Special Fare Special",
+          "type": "Train on Demand",
+          "runDays": [
+            "wed",
+            "thu",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 108
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "22:25",
+          "day": 1,
+          "sequence": 6
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "09:15",
+          "day": 2,
+          "sequence": 102
+        },
+        "distance": 634.9,
+        "duration": 650,
+        "totalHaltsBetween": 14
+      },
+      {
+        "train": {
+          "number": "12582",
+          "name": "Banaras SF Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 124
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "22:50",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:15",
+          "day": 2,
+          "sequence": 96
+        },
+        "distance": 632.8,
+        "duration": 505,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "22582",
+          "name": "Ballia Superfast Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue"
+          ],
+          "runningDaysBitmap": 3
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "22:50",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:15",
+          "day": 2,
+          "sequence": 96
+        },
+        "distance": 632.8,
+        "duration": 505,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "12276",
+          "name": "New Delhi - Prayagraj Humsafar Express",
+          "type": "Humsafar Express",
+          "runDays": [
+            "mon",
+            "wed",
+            "fri",
+            "sat"
+          ],
+          "runningDaysBitmap": 53
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:05",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:45",
+          "day": 2,
+          "sequence": 96
+        },
+        "distance": 632.8,
+        "duration": 520,
+        "totalHaltsBetween": 0
+      },
+      {
+        "train": {
+          "number": "04090",
+          "name": "Patna Special Fare Superfast Special",
+          "type": "Train on Demand",
+          "runDays": [
+            "mon"
+          ],
+          "runningDaysBitmap": 1
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:30",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "08:55",
+          "day": 2,
+          "sequence": 95
+        },
+        "distance": 631.8,
+        "duration": 565,
+        "totalHaltsBetween": 5
+      },
+      {
+        "train": {
+          "number": "22450",
+          "name": "Guwahati Poorvottar Sampark Kranti Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "wed",
+            "sun"
+          ],
+          "runningDaysBitmap": 68
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:45",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:50",
+          "day": 2,
+          "sequence": 96
+        },
+        "distance": 632.8,
+        "duration": 485,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "14038",
+          "name": "Silchar Poorvottar Sampark Kranti Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "thu"
+          ],
+          "runningDaysBitmap": 8
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:45",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:50",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 485,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12350",
+          "name": "New Delhi - Godda Humsafar Express",
+          "type": "Humsafar Express",
+          "runDays": [
+            "tue"
+          ],
+          "runningDaysBitmap": 2
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:45",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:50",
+          "day": 2,
+          "sequence": 97
+        },
+        "distance": 635,
+        "duration": 485,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "14620",
+          "name": "Tripura Sundari Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon"
+          ],
+          "runningDaysBitmap": 1
+        },
+        "from": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "departure": "23:45",
+          "day": 1,
+          "sequence": 67
+        },
+        "to": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "city": "Prayagraj",
+          "arrival": "07:50",
+          "day": 2,
+          "sequence": 162
+        },
+        "distance": 632.8,
+        "duration": 485,
+        "totalHaltsBetween": 1
+      }
+    ],
+    "count": 31
+  },
+  "meta": {
+    "timestamp": "2026-12-18T20:47:02+05:30",
+    "traceId": "dab9ed60-1fa9-4087-b87d-90cbb79f8895",
+    "source": "database",
+    "executionTime": 254
+  }
+}

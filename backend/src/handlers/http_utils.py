@@ -12,7 +12,7 @@ from common.config import Settings
 from common.dataset import CorridorDataset, get_default_dataset
 from common.models import LiveTrainSnapshot, Station, StationFogForecast
 from ingestor.open_meteo import OpenMeteoClient
-from ingestor.railradar_provider import RailRadarProvider
+from ingestor.railradar_provider import RailRadarProvider, StationBoardSummary
 from predictor.engine import DelayPredictorEngine
 from predictor.model_inference import JsonQuantileDelayModel, load_default_delay_model
 from watcher.notifier import AlertAndScheduleManager
@@ -60,7 +60,11 @@ class StoreBackedOpenMeteoClient(OpenMeteoClient):
     """Open-Meteo client that reads/writes 3-hour cached forecasts via KohraStore (DynamoDB)."""
 
     def __init__(self, store: KohraStore, **kwargs: Any) -> None:
-        super().__init__(cache_ttl_hours=store.settings.open_meteo_cache_ttl_hours, **kwargs)
+        super().__init__(
+            cache_ttl_hours=store.settings.open_meteo_cache_ttl_hours,
+            strict_live=(store.settings.data_mode == "LIVE"),
+            **kwargs,
+        )
         self._store = store
 
     def get_station_forecast(
@@ -73,9 +77,16 @@ class StoreBackedOpenMeteoClient(OpenMeteoClient):
         if cached is not None:
             return cached
 
-        forecast = super().get_station_forecast(
-            station, forecast_days=forecast_days, fallback_scenario=fallback_scenario
-        )
+        try:
+            forecast = super().get_station_forecast(
+                station, forecast_days=forecast_days, fallback_scenario=fallback_scenario
+            )
+        except RuntimeError:
+            stale = self._store.get_station_forecast(station.code, allow_stale=True)
+            if stale is not None:
+                return stale
+            raise
+
         if forecast.source == "OPEN_METEO_LIVE":
             try:
                 self._store.save_station_forecast(forecast)
@@ -110,6 +121,53 @@ class StoreBackedRailRadarProvider(RailRadarProvider):
             return mem
         return self._store.get_train_snapshot(train_number)
 
+    def _get_cached_board_summary(self, station_code: str) -> StationBoardSummary | None:
+        mem = super()._get_cached_board_summary(station_code)
+        if mem is not None:
+            return mem
+        rec = self._store.get_board_summary(station_code)
+        if rec is None:
+            return None
+        return StationBoardSummary(
+            station_code=str(rec["station_code"]),
+            avg_delay_min=float(rec["avg_delay_min"]),
+            train_count=int(rec["train_count"]),
+            captured_at_iso=str(rec["captured_at_iso"]),
+            source="CACHED_LIVE",
+        )
+
+    def _get_cached_schedule_payload(self, train_number: str) -> dict[str, Any] | None:
+        mem = super()._get_cached_schedule_payload(train_number)
+        if mem is not None:
+            return mem
+        return self._store.get_cached_json(f"SCHEDULE#{train_number.strip()}", "V1")
+
+    def _save_cached_schedule_payload(self, train_number: str, payload: dict[str, Any]) -> None:
+        super()._save_cached_schedule_payload(train_number, payload)
+        try:
+            self._store.save_cached_json(
+                f"SCHEDULE#{train_number.strip()}", "V1", payload, ttl_hours=24
+            )
+        except Exception:
+            pass
+
+    def _get_cached_between_payload(self, origin: str, dest: str) -> dict[str, Any] | None:
+        mem = super()._get_cached_between_payload(origin, dest)
+        if mem is not None:
+            return mem
+        return self._store.get_cached_json(f"BETWEEN#{origin.upper()}#{dest.upper()}", "V1")
+
+    def _save_cached_between_payload(
+        self, origin: str, dest: str, payload: dict[str, Any]
+    ) -> None:
+        super()._save_cached_between_payload(origin, dest, payload)
+        try:
+            self._store.save_cached_json(
+                f"BETWEEN#{origin.upper()}#{dest.upper()}", "V1", payload, ttl_hours=24
+            )
+        except Exception:
+            pass
+
     def fetch_station_board_fanout(
         self,
         station_code: str,
@@ -122,6 +180,21 @@ class StoreBackedRailRadarProvider(RailRadarProvider):
             fallback_scenario=fallback_scenario,
         )
         if self.settings.data_mode == "LIVE":
+            avg_delay = (
+                round(sum(s.delay_min for s in snapshots) / len(snapshots), 1)
+                if snapshots
+                else 0.0
+            )
+            captured = snapshots[0].captured_at_iso if snapshots else ""
+            try:
+                self._store.save_board_summary(
+                    station_code=station_code,
+                    avg_delay_min=avg_delay,
+                    train_count=len(snapshots),
+                    captured_at_iso=captured,
+                )
+            except Exception:
+                pass
             for snap in snapshots:
                 if snap.source == "RAILRADAR_STATION_BOARD":
                     try:
@@ -135,11 +208,13 @@ class StoreBackedRailRadarProvider(RailRadarProvider):
         train_number: str,
         force_scenario: str | None = None,
         allow_demo_reserve: bool = False,
+        allow_live_fetch: bool = True,
     ) -> LiveTrainSnapshot:
         snap = super().get_train_status(
             train_number=train_number,
             force_scenario=force_scenario,
             allow_demo_reserve=allow_demo_reserve,
+            allow_live_fetch=allow_live_fetch,
         )
         if snap.source == "RAILRADAR_LIVE":
             try:

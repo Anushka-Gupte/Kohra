@@ -1,0 +1,111 @@
+{
+  "success": true,
+  "data": {
+    "trainNumber": "12418",
+    "trainName": "Prayagraj Express",
+    "source": {
+      "code": "NDLS",
+      "name": "New Delhi"
+    },
+    "destination": {
+      "code": "PRYJ",
+      "name": "Prayagraj Jn"
+    },
+    "sourceStation": {
+      "code": "NDLS",
+      "name": "New Delhi"
+    },
+    "destinationStation": {
+      "code": "PRYJ",
+      "name": "Prayagraj Jn"
+    },
+    "summary": {
+      "averageArrivalDelayMinutes": 6,
+      "averageDepartureDelayMinutes": 23,
+      "punctualityPercentage": 33.3,
+      "maxDelayStation": {
+        "stationCode": "CNB",
+        "stationName": "Kanpur Central",
+        "delayMinutes": 44
+      }
+    },
+    "route": [
+      {
+        "sequence": 1,
+        "stationCode": "NDLS",
+        "stationName": "New Delhi",
+        "day": 1,
+        "delayArrival": 0,
+        "delayDeparture": 3,
+        "arrivalDelayMinutes": 0,
+        "departureDelayMinutes": 3,
+        "scheduledDeparture": "22:15"
+      },
+      {
+        "sequence": 2,
+        "stationCode": "GZB",
+        "stationName": "Ghaziabad",
+        "day": 1,
+        "delayArrival": -2,
+        "delayDeparture": 20,
+        "arrivalDelayMinutes": -2,
+        "departureDelayMinutes": 20,
+        "scheduledArrival": "22:50",
+        "scheduledDeparture": "22:52"
+      },
+      {
+        "sequence": 3,
+        "stationCode": "ALJN",
+        "stationName": "Aligarh Jn",
+        "day": 2,
+        "delayArrival": 9,
+        "delayDeparture": 30,
+        "arrivalDelayMinutes": 9,
+        "departureDelayMinutes": 30,
+        "scheduledArrival": "00:02",
+        "scheduledDeparture": "00:04"
+      },
+      {
+        "sequence": 4,
+        "stationCode": "CNB",
+        "stationName": "Kanpur Central",
+        "day": 2,
+        "delayArrival": 14,
+        "delayDeparture": 44,
+        "arrivalDelayMinutes": 14,
+        "departureDelayMinutes": 44,
+        "scheduledArrival": "03:55",
+        "scheduledDeparture": "04:00"
+      },
+      {
+        "sequence": 5,
+        "stationCode": "FTP",
+        "stationName": "Fatehpur",
+        "day": 2,
+        "delayArrival": 24,
+        "delayDeparture": 43,
+        "arrivalDelayMinutes": 24,
+        "departureDelayMinutes": 43,
+        "scheduledArrival": "05:00",
+        "scheduledDeparture": "05:02"
+      },
+      {
+        "sequence": 6,
+        "stationCode": "PRYJ",
+        "stationName": "Prayagraj Jn",
+        "day": 2,
+        "delayArrival": -9,
+        "delayDeparture": 0,
+        "arrivalDelayMinutes": -9,
+        "departureDelayMinutes": 0,
+        "scheduledArrival": "07:00"
+      }
+    ]
+  },
+  "meta": {
+    "timestamp": "2026-12-18T20:47:00+05:30",
+    "traceId": "df1e383c-d9df-4543-90f3-02b37d589aa2",
+    "source": "external",
+    "executionTime": 45
+  }
+}

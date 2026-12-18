@@ -12,7 +12,7 @@ class Settings:
 
     env_name: str = "dev"
     aws_region: str = "ap-south-1"
-    data_mode: str = "SIMULATED"  # SIMULATED | LIVE
+    data_mode: str = "LIVE"  # LIVE (real data only) | SIMULATED (offline unit tests only)
     railradar_api_key: str = ""
     railradar_base_url: str = "https://api.railradar.in"
     railradar_monthly_soft_cap: int = 425
@@ -28,7 +28,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         """Load settings from OS environment variables with safe defaults."""
-        data_mode = os.getenv("DATA_MODE", "SIMULATED").upper()
+        data_mode = os.getenv("DATA_MODE", "LIVE").upper()
         if data_mode not in {"SIMULATED", "LIVE"}:
             raise ValueError(f"Unsupported DATA_MODE '{data_mode}'. Expected SIMULATED or LIVE.")
 

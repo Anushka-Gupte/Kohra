@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from common.dataset import CorridorDataset, get_default_dataset
-from common.models import StationFogForecast
+from common.models import RakeLink, Station, StationFogForecast, TrainSchedule
 from ingestor.open_meteo import OpenMeteoClient, generate_simulated_fog_forecast
 from ingestor.railradar_provider import RailRadarProvider
 from predictor.features import extract_journey_features, stop_datetime
@@ -90,6 +90,7 @@ class DelayPredictorEngine:
         station_codes: tuple[str, ...],
         scenario_override: str | None = None,
         travel_date_iso: str | None = None,
+        extra_stations: dict[str, Station] | None = None,
     ) -> tuple[dict[str, StationFogForecast], str]:
         forecasts: dict[str, StationFogForecast] = {}
         weather_sources: set[str] = set()
@@ -99,8 +100,18 @@ class DelayPredictorEngine:
             else None
         )
 
-        for code in station_codes:
-            station = self.dataset.get_station(code)
+        # Sample up to 6 evenly spaced halts if a long-distance train has 25+ stops
+        # (keeps Open-Meteo latency fast while covering the full route fog profile)
+        codes_to_fetch = station_codes
+        if len(station_codes) > 6:
+            idxs = sorted(
+                {0, len(station_codes) - 1}
+                | {round(i * (len(station_codes) - 1) / 5) for i in range(1, 5)}
+            )
+            codes_to_fetch = tuple(station_codes[i] for i in idxs)
+
+        for code in codes_to_fetch:
+            station = (extra_stations or {}).get(code) or self.dataset.get_station(code)
             if station is None:
                 continue
             if scenario_override is not None:
@@ -123,37 +134,34 @@ class DelayPredictorEngine:
         self,
         corridor_id: str,
         scenario_override: str | None = None,
+        allow_live_fetch: bool = True,
+        route_hub_code: str | None = None,
     ) -> tuple[float, str]:
+        corridor = self.dataset.get_corridor(corridor_id)
+
+        # In LIVE mode (real data only), compute live average delay from a single
+        # chokepoint station board (1 RailRadar call -> 30-50+ live trains, cached 4h).
+        if scenario_override is None and self.rail_provider.settings.data_mode == "LIVE":
+            chokepoint = route_hub_code or "NDLS"
+            if corridor and corridor.chokepoint_stations:
+                non_ndls = [c for c in corridor.chokepoint_stations if c != "NDLS"]
+                chokepoint = non_ndls[0] if non_ndls else corridor.chokepoint_stations[0]
+            summary = self.rail_provider.get_station_board_summary(
+                chokepoint, allow_live_fetch=allow_live_fetch
+            )
+            return summary.avg_delay_min, summary.source
+
         corridor_trains = self.dataset.find_trains_in_corridor(corridor_id)
         if not corridor_trains:
-            return 60.0, "SIMULATED_FOG"
+            return 0.0, "SIMULATED_FOG"
 
-        # Sample up to 6 representative trains without spending extra live API quota
-        # (in LIVE mode, read cached station-board snapshots or fallback cleanly)
-        delays: list[int] = []
-        sources: set[str] = set()
-        for train in corridor_trains[:6]:
-            if scenario_override is not None or self.rail_provider.settings.data_mode != "LIVE":
-                snap = self.rail_provider.get_train_status(
-                    train.number, force_scenario=scenario_override
-                )
-            else:
-                # Cache-only check so corridor average never burns per-train RailRadar quota
-                cached = self.rail_provider._get_cached_train(train.number)
-                snap = cached or self.rail_provider.get_train_status(
-                    train.number, force_scenario="MODERATE_FOG"
-                )
-            delays.append(snap.delay_min)
-            sources.add(snap.source)
-
-        avg = sum(delays) / len(delays)
-        if "RAILRADAR_LIVE" in sources:
-            src = "RAILRADAR_LIVE"
-        elif "RAILRADAR_STATION_BOARD" in sources or "CACHED_LIVE" in sources:
-            src = "CACHED_LIVE"
-        else:
-            src = "SIMULATED_FOG"
-        return avg, src
+        delays = [
+            self.rail_provider.get_train_status(
+                train.number, force_scenario=scenario_override
+            ).delay_min
+            for train in corridor_trains[:6]
+        ]
+        return sum(delays) / len(delays), "SIMULATED_FOG"
 
     def predict_train_delay(
         self,
@@ -163,29 +171,66 @@ class DelayPredictorEngine:
         travel_date_iso: str,
         scenario_override: str | None = None,
         incoming_delay_override_min: int | None = None,
+        allow_live_fetch: bool = True,
+        train_override: TrainSchedule | None = None,
+        stations_override: dict[str, Station] | None = None,
+        rake_link_override: RakeLink | None = None,
+        precomputed_forecasts: dict[str, StationFogForecast] | None = None,
+        corridor_avg_override: float | None = None,
     ) -> DelayPredictionResult:
-        """Predict tomorrow's delay quantiles (P25/P50/P85) and explainable drivers."""
-        train = self.dataset.get_train(train_number)
-        if train is None:
-            raise ValueError(f"Train '{train_number}' not found in curated North India dataset.")
+        """Predict tomorrow's delay quantiles (P25/P50/P85) for ANY real Indian Railways train."""
+        extra_stations: dict[str, Station] = dict(stations_override or {})
+        rake_link: RakeLink | None = rake_link_override
+
+        if train_override is not None:
+            train = train_override
+            if rake_link is None:
+                rake_link = self.dataset.get_rake_link(train.number)
+        elif scenario_override is None and self.rail_provider.settings.data_mode == "LIVE":
+            train, real_stations, real_rake = self.rail_provider.get_train_schedule(train_number)
+            extra_stations.update(real_stations)
+            rake_link = real_rake
+        else:
+            train = self.dataset.get_train(train_number)
+            if train is None:
+                raise ValueError(f"Train '{train_number}' not found.")
+            rake_link = self.dataset.get_rake_link(train.number)
 
         b_code = boarding_station.upper()
         a_code = alighting_station.upper()
         if not train.serves_segment(b_code, a_code):
             raise ValueError(f"Train {train.number} does not run from {b_code} to {a_code}.")
 
-        # 1. Incoming pairing rake delay & deterministic turnaround spillover
-        rake_link = self.dataset.get_rake_link(train.number)
+        # Choose a real hub station on this segment for station-board congestion lookup
+        codes = train.stop_codes()
+        seg_codes = codes[codes.index(b_code) : codes.index(a_code) + 1]
+        mid_hub = seg_codes[len(seg_codes) // 2] if len(seg_codes) >= 3 else a_code
+
+        # 1. Corridor congestion momentum (1 real RailRadar station board -> 4h cache)
+        if corridor_avg_override is not None:
+            corridor_avg_delay = corridor_avg_override
+            corridor_rail_src = "CACHED_LIVE"
+        else:
+            corridor_avg_delay, corridor_rail_src = self._compute_corridor_avg_delay(
+                train.corridor_id,
+                scenario_override=scenario_override,
+                allow_live_fetch=allow_live_fetch,
+                route_hub_code=mid_hub,
+            )
+
+        # 2. Incoming pairing rake delay & deterministic turnaround spillover
         incoming_train_num = rake_link.incoming_train_number if rake_link else None
         is_fresh = rake_link.is_fresh_origin_rake if rake_link else True
 
-        rail_source = "SIMULATED_FOG"
+        rail_source = corridor_rail_src
         if incoming_delay_override_min is not None:
             incoming_delay_min = max(0, int(incoming_delay_override_min))
             rail_source = "MANUAL_OVERRIDE"
         elif incoming_train_num is not None:
             incoming_snap = self.rail_provider.get_train_status(
-                incoming_train_num, force_scenario=scenario_override
+                incoming_train_num,
+                force_scenario=scenario_override,
+                allow_live_fetch=allow_live_fetch,
             )
             incoming_delay_min = incoming_snap.delay_min
             rail_source = incoming_snap.source
@@ -196,19 +241,17 @@ class DelayPredictorEngine:
             rake_link.compute_origin_spillover_min(incoming_delay_min) if rake_link else 0
         )
 
-        # 2. Corridor congestion momentum
-        corridor_avg_delay, corridor_rail_src = self._compute_corridor_avg_delay(
-            train.corridor_id, scenario_override=scenario_override
-        )
-        if rail_source == "SIMULATED_FOG" and corridor_rail_src != "SIMULATED_FOG":
-            rail_source = corridor_rail_src
-
-        # 3. Tomorrow's Open-Meteo fog forecast along the train's segment stops
-        codes = train.stop_codes()
-        seg_codes = codes[codes.index(b_code) : codes.index(a_code) + 1]
-        station_forecasts, weather_source = self._get_station_forecasts(
-            seg_codes, scenario_override=scenario_override, travel_date_iso=travel_date_iso
-        )
+        # 3. Tomorrow's Open-Meteo fog forecast along the train's real segment stops
+        if precomputed_forecasts is not None:
+            station_forecasts = precomputed_forecasts
+            weather_source = "OPEN_METEO_CACHED"
+        else:
+            station_forecasts, weather_source = self._get_station_forecasts(
+                seg_codes,
+                scenario_override=scenario_override,
+                travel_date_iso=travel_date_iso,
+                extra_stations=extra_stations,
+            )
 
         # 4. Feature extraction & Pure-Python GBDT quantile inference
         features, stop_trace = extract_journey_features(

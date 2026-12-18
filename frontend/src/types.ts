@@ -44,6 +44,11 @@ export interface CatalogResponse {
   trains: TrainSchedule[];
 }
 
+export interface TrainLookupResponse {
+  train: TrainSchedule;
+  stations: Station[];
+}
+
 export interface CorridorStatusCard {
   corridor_id: string;
   name: string;

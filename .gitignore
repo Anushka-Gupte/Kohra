@@ -26,10 +26,11 @@ htmlcov/
 dist/
 build/
 
-# ML Artifacts (large binaries live in S3; keep repo lightweight)
+# ML Artifacts (large binaries & raw local corpora live outside Git; compact delay_model.json is committed)
 backend/ml/artifacts/*.joblib
 backend/ml/artifacts/*.pkl
 backend/ml/artifacts/*.parquet
+backend/ml/real_corpus/
 
 # Node / Frontend (Vite + React)
 frontend/node_modules/

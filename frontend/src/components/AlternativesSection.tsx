@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Compass, Sparkles, TrainFront } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Compass, Play, Sparkles, TrainFront } from 'lucide-react';
 import type { AlternativeOption } from '../types';
 import {
   formatClockTime,
@@ -9,9 +9,16 @@ import {
 interface Props {
   alternatives: AlternativeOption[];
   primaryRiskLevel: 'SAFE' | 'AT_RISK' | 'CRITICAL';
+  previewBackup: AlternativeOption | null;
+  onPreviewBackup: (alt: AlternativeOption | null) => void;
 }
 
-export function AlternativesSection({ alternatives, primaryRiskLevel }: Props) {
+export function AlternativesSection({
+  alternatives,
+  primaryRiskLevel,
+  previewBackup,
+  onPreviewBackup,
+}: Props) {
   if (alternatives.length === 0) {
     if (primaryRiskLevel === 'SAFE') {
       return (
@@ -43,7 +50,7 @@ export function AlternativesSection({ alternatives, primaryRiskLevel }: Props) {
             <h3 className="text-lg font-bold text-slate-900">What to take instead</h3>
           </div>
           <p className="mt-0.5 text-sm text-slate-500">
-            Safer alternatives ranked to protect your onward plan during winter fog
+            Safer options ranked to protect your onward plan — click “Preview on Track” to compare
           </p>
         </div>
       </div>
@@ -52,15 +59,18 @@ export function AlternativesSection({ alternatives, primaryRiskLevel }: Props) {
         {alternatives.map((alt, index) => {
           const badge = friendlyAlternativeBadge(alt, index);
           const isBest = index === 0 && alt.new_risk_level === 'SAFE';
+          const isPreviewing = previewBackup?.title === alt.title;
           const Icon = alt.category === 'CORRIDOR_ESCAPE' ? Compass : TrainFront;
 
           return (
             <div
               key={`${alt.title}-${index}`}
               className={`flex flex-col justify-between rounded-2xl border p-4 transition sm:p-5 ${
-                isBest
-                  ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-white ring-1 ring-emerald-100'
-                  : 'border-slate-200/90 bg-white hover:border-sky-300'
+                isPreviewing
+                  ? 'border-sky-500 bg-sky-50/50 ring-2 ring-sky-200'
+                  : isBest
+                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-white ring-1 ring-emerald-100'
+                    : 'border-slate-200/90 bg-white hover:border-sky-300'
               }`}
             >
               <div>
@@ -95,8 +105,8 @@ export function AlternativesSection({ alternatives, primaryRiskLevel }: Props) {
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{alt.reason}</p>
               </div>
 
-              {(alt.departure_iso || alt.predicted_delay_p50_min !== null) && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center gap-3">
                   {alt.departure_iso && alt.arrival_iso ? (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
                       {formatClockTime(alt.departure_iso)}
@@ -109,14 +119,29 @@ export function AlternativesSection({ alternatives, primaryRiskLevel }: Props) {
 
                   {alt.predicted_delay_p50_min !== null && (
                     <span>
-                      Expected delay:{' '}
+                      Delay:{' '}
                       <strong className="text-slate-800">
                         ~{formatDuration(alt.predicted_delay_p50_min)}
                       </strong>
                     </span>
                   )}
                 </div>
-              )}
+
+                {alt.category !== 'CORRIDOR_ESCAPE' && (
+                  <button
+                    type="button"
+                    onClick={() => onPreviewBackup(isPreviewing ? null : alt)}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      isPreviewing
+                        ? 'bg-sky-700 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-sky-100 hover:text-sky-800'
+                    }`}
+                  >
+                    <Play className="h-3 w-3" />
+                    {isPreviewing ? 'Showing on Track' : 'Preview on Track'}
+                  </button>
+                )}
+              </div>
             </div>
           );
         })}

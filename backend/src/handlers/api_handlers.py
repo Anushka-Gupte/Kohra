@@ -86,6 +86,34 @@ def catalog_handler(
     )
 
 
+def train_lookup_handler(
+    event: dict[str, Any],
+    context: Any,
+    runtime: KohraRuntime | None = None,
+) -> dict[str, Any]:
+    """GET /api/train/{train_number} — fetch real timetable & halts for ANY 5-digit Indian train."""
+    rt = runtime or build_runtime()
+    path_params = event.get("pathParameters") or {}
+    train_number = str(path_params.get("train_number", "")).strip()
+    if not (train_number.isdigit() and len(train_number) == 5):
+        return error_response(400, "Please enter a valid 5-digit Indian Railways train number.")
+
+    try:
+        schedule, stations_map, rake_link = rt.rail_provider.get_train_schedule(train_number)
+        return json_response(
+            200,
+            {
+                "train": asdict(schedule),
+                "stations": [asdict(st) for st in stations_map.values()],
+                "rake_link": asdict(rake_link),
+            },
+        )
+    except ValueError as exc:
+        return error_response(404, str(exc))
+    except Exception as exc:
+        return error_response(502, "Could not fetch live train schedule right now.", str(exc))
+
+
 def corridors_status_handler(
     event: dict[str, Any],
     context: Any,

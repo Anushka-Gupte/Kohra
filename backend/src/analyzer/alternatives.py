@@ -62,12 +62,19 @@ def recommend_alternatives(
     dataset = engine.dataset
     conn_dep_dt = datetime.strptime(connection.departure_iso, "%Y-%m-%dT%H:%M")
 
-    # 1. Leg 1 Swaps: Check all other trains serving boarding -> alighting
-    alt_leg1_trains = dataset.find_trains_between(
-        primary_prediction.boarding_station,
-        primary_prediction.alighting_station,
-    )
-    for alt_train in alt_leg1_trains:
+    # 1. Leg 1 Swaps: Search real Indian Railways trains serving boarding -> alighting
+    if scenario_override is None and engine.rail_provider.settings.data_mode == "LIVE":
+        alt_leg1_trains = engine.rail_provider.get_trains_between(
+            primary_prediction.boarding_station,
+            primary_prediction.alighting_station,
+        )
+    else:
+        alt_leg1_trains = dataset.find_trains_between(
+            primary_prediction.boarding_station,
+            primary_prediction.alighting_station,
+        )
+
+    for alt_train in alt_leg1_trains[:15]:
         if alt_train.number == primary_prediction.train_number:
             continue
 
@@ -83,6 +90,9 @@ def recommend_alternatives(
                     alighting_station=primary_prediction.alighting_station,
                     travel_date_iso=c_date,
                     scenario_override=scenario_override,
+                    allow_live_fetch=False,
+                    train_override=alt_train,
+                    corridor_avg_override=float(primary_prediction.corridor_avg_delay_min),
                 )
             except ValueError:
                 continue
@@ -136,11 +146,17 @@ def recommend_alternatives(
         )
         min_safe_dep = pred_p50_arr + timedelta(minutes=primary_risk.min_transfer_required_min)
 
-        later_trains = dataset.find_trains_between(
-            primary_prediction.alighting_station,
-            connection.destination_station,
-        )
-        for onward in later_trains:
+        if scenario_override is None and engine.rail_provider.settings.data_mode == "LIVE":
+            later_trains = engine.rail_provider.get_trains_between(
+                primary_prediction.alighting_station,
+                connection.destination_station,
+            )
+        else:
+            later_trains = dataset.find_trains_between(
+                primary_prediction.alighting_station,
+                connection.destination_station,
+            )
+        for onward in later_trains[:12]:
             if connection.train_number and onward.number == connection.train_number:
                 continue
             dep_stop = onward.get_stop(primary_prediction.alighting_station)

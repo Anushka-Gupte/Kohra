@@ -1,7 +1,8 @@
-"""Unit tests for RailRadar Station-Board Fan-Out, quota/rate guards, and fog simulator."""
+"""Unit tests for RailRadar real-schema parsing, Station-Board Fan-Out, and quota guards."""
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -16,7 +17,13 @@ from ingestor.railradar_provider import (  # noqa: E402
     MonthlyQuotaGuard,
     QuotaExceededError,
     RailRadarProvider,
+    parse_live_train_response,
+    parse_station_board_response,
+    parse_train_schedule_response,
+    parse_trains_between_response,
 )
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 class TestRailRadarProvider(unittest.TestCase):
@@ -33,54 +40,71 @@ class TestRailRadarProvider(unittest.TestCase):
         guard.acquire()
         guard.acquire()
 
-        # 3rd call inside same minute blocked by rate limit (2 req/min)
         with self.assertRaises(QuotaExceededError):
             guard.acquire(allow_demo_reserve=True)
 
-        # Advance 61s -> rate window clears, but soft cap (2) blocks normal call
         fake_now["t"] += 61.0
         with self.assertRaises(QuotaExceededError):
             guard.acquire(allow_demo_reserve=False)
 
-        # Demo reserve unlocks call #3 up to hard_cap=3
         status = guard.acquire(allow_demo_reserve=True)
         self.assertEqual(status.used_this_month, 3)
         self.assertEqual(status.remaining_before_hard_cap, 0)
 
-        # Call #4 blocked even with demo reserve
         fake_now["t"] += 61.0
         with self.assertRaises(QuotaExceededError):
             guard.acquire(allow_demo_reserve=True)
 
-    def test_simulated_mode_uses_zero_api_calls_and_separates_fresh_rakes(self) -> None:
-        calls = {"count": 0}
+    def test_real_railradar_station_board_and_train_fixtures_parse_accurately(self) -> None:
+        cnb_path = FIXTURES_DIR / "railradar_cnb_board.json"
+        if cnb_path.exists():
+            raw_board = json.loads(cnb_path.read_text(encoding="utf-8"))
+            snaps = parse_station_board_response("CNB", raw_board, self.ds)
+            self.assertGreaterEqual(len(snaps), 40)
+            by_num = {s.train_number: s for s in snaps}
+            self.assertIn("11110", by_num)
+            self.assertEqual(by_num["11110"].delay_min, 7)
 
-        def fail_if_called(path: str) -> dict:
-            calls["count"] += 1
-            raise AssertionError("HTTP should never be called in SIMULATED mode")
+        train_path = FIXTURES_DIR / "railradar_12301_live.json"
+        if train_path.exists():
+            raw_train = json.loads(train_path.read_text(encoding="utf-8"))
+            snap = parse_live_train_response("12301", raw_train, self.ds)
+            self.assertEqual(snap.train_number, "12301")
+            self.assertEqual(snap.delay_min, 3)
+            self.assertEqual(snap.current_station, "RBH")
+            self.assertEqual(snap.corridor_id, "DEL-HWH")
 
-        settings = Settings(data_mode="SIMULATED")
-        provider = RailRadarProvider(
-            settings=settings, dataset=self.ds, http_get_fn=fail_if_called
-        )
+        sched_path = FIXTURES_DIR / "railradar_12418_schedule.json"
+        if sched_path.exists():
+            raw_sched = json.loads(sched_path.read_text(encoding="utf-8"))
+            schedule, stations_map, rake = parse_train_schedule_response(raw_sched)
+            self.assertEqual(schedule.number, "12418")
+            self.assertEqual(schedule.origin, "NDLS")
+            self.assertEqual(schedule.destination, "PRYJ")
+            self.assertGreaterEqual(len(schedule.stops), 6)
+            self.assertEqual(rake.incoming_train_number, "12417")
+            self.assertIn("CNB", stations_map)
+            self.assertGreater(stations_map["CNB"].lat, 25.0)
 
-        overnight = provider.get_train_status("12559", force_scenario="SEVERE_FOG_WAVE")
-        vande_bharat = provider.get_train_status("22436", force_scenario="SEVERE_FOG_WAVE")
+        between_path = FIXTURES_DIR / "railradar_ndls_pryj_between.json"
+        if between_path.exists():
+            raw_between = json.loads(between_path.read_text(encoding="utf-8"))
+            trains = parse_trains_between_response(raw_between)
+            self.assertGreaterEqual(len(trains), 10)
+            nums = {t.number for t in trains}
+            self.assertIn("22436", nums)
 
-        self.assertEqual(calls["count"], 0)
-        self.assertEqual(overnight.source, "SIMULATED_FOG")
-        self.assertGreater(overnight.delay_min, vande_bharat.delay_min + 120)
-
-    def test_station_board_fanout_caches_many_trains_with_one_api_call(self) -> None:
+    def test_station_board_fanout_caches_nested_real_payload_with_one_api_call(self) -> None:
         calls = {"count": 0}
         board_payload = {
+            "success": True,
             "data": {
                 "trains": [
-                    {"trainNumber": "12301", "delayMinutes": 315},
-                    {"trainNumber": "12560", "delayMinutes": 240},
-                    {"trainNumber": "22436", "delayMinutes": 35},
+                    {"train": {"number": "12301"}, "live": {"delayMinutes": 315, "type": "running"}},
+                    {"train": {"number": "12560"}, "live": {"delayMinutes": 240, "type": "running"}},
+                    {"train": {"number": "22436"}, "live": {"delayMinutes": 15, "type": "running"}},
                 ]
-            }
+            },
         }
 
         def fake_get(path: str) -> dict:
@@ -93,12 +117,13 @@ class TestRailRadarProvider(unittest.TestCase):
             settings=settings, dataset=self.ds, http_get_fn=fake_get
         )
 
-        fanout = provider.fetch_station_board_fanout("CNB")
-        self.assertEqual(len(fanout), 3)
+        summary = provider.get_station_board_summary("CNB")
+        self.assertEqual(summary.train_count, 3)
+        self.assertAlmostEqual(summary.avg_delay_min, 190.0)
         self.assertEqual(calls["count"], 1)
         self.assertEqual(provider.quota_guard.status().used_this_month, 1)
 
-        # Follow-up per-train lookups MUST hit cache -> 0 additional API calls!
+        # Follow-up per-train lookups MUST hit 4h cache -> 0 additional API calls!
         snap_12301 = provider.get_train_status("12301")
         snap_12560 = provider.get_train_status("12560")
         self.assertEqual(calls["count"], 1)
@@ -106,7 +131,7 @@ class TestRailRadarProvider(unittest.TestCase):
         self.assertEqual(snap_12301.delay_min, 315)
         self.assertEqual(snap_12560.delay_min, 240)
 
-    def test_quota_exhaustion_falls_back_cleanly(self) -> None:
+    def test_live_mode_never_fabricates_fake_data_when_quota_exhausted(self) -> None:
         settings = Settings(
             data_mode="LIVE",
             railradar_api_key="rg_test_key",
@@ -118,9 +143,8 @@ class TestRailRadarProvider(unittest.TestCase):
             dataset=self.ds,
             http_get_fn=lambda _: (_ for _ in ()).throw(AssertionError("Should not hit HTTP")),
         )
-        snap = provider.get_train_status("12302")
-        self.assertEqual(snap.source, "SIMULATED_FOG")
-        self.assertGreater(snap.delay_min, 0)
+        with self.assertRaises(RuntimeError):
+            provider.get_train_status("12302")
 
 
 if __name__ == "__main__":

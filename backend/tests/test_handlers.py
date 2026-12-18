@@ -19,6 +19,7 @@ from handlers.api_handlers import (  # noqa: E402
     catalog_handler,
     corridors_status_handler,
     health_handler,
+    train_lookup_handler,
     watchlist_handler,
 )
 from handlers.http_utils import build_runtime  # noqa: E402
@@ -107,6 +108,12 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
         self.assertEqual(len(cat["corridors"]), 4)
         self.assertEqual(len(cat["stations"]), 20)
         self.assertEqual(len(cat["trains"]), 40)
+
+        lookup_bad = train_lookup_handler({"pathParameters": {"train_number": "abc"}}, None, runtime=rt)
+        self.assertEqual(lookup_bad["statusCode"], 400)
+        lookup_ok = train_lookup_handler({"pathParameters": {"train_number": "12418"}}, None, runtime=rt)
+        self.assertEqual(lookup_ok["statusCode"], 200)
+        self.assertEqual(json.loads(lookup_ok["body"])["train"]["number"], "12418")
 
         corr_resp = corridors_status_handler(
             {"queryStringParameters": {"scenario": "SEVERE_FOG_WAVE"}}, None, runtime=rt

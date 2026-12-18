@@ -1,0 +1,1915 @@
+{
+  "success": true,
+  "data": {
+    "train": {
+      "number": "12418",
+      "name": "Prayagraj Express",
+      "type": "Superfast Express",
+      "category": "Express",
+      "source": {
+        "code": "NDLS",
+        "name": "New Delhi",
+        "lat": 28.64177,
+        "lng": 77.22027
+      },
+      "destination": {
+        "code": "PRYJ",
+        "name": "Prayagraj Jn",
+        "lat": 25.44572,
+        "lng": 81.82639
+      },
+      "runDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "distance": 635,
+      "duration": 525,
+      "avgSpeed": 72.6,
+      "maxSpeed": 90.9,
+      "totalHalts": 6,
+      "returnTrain": "12417",
+      "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR",
+      "classes": [
+        "1A",
+        "2A",
+        "3A",
+        "SL"
+      ],
+      "availableClasses": [
+        "1A",
+        "2A",
+        "3A",
+        "SL"
+      ],
+      "hasReversal": false,
+      "isPrsBookable": true
+    },
+    "route": [
+      {
+        "sequence": 1,
+        "station": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "lat": 28.64177,
+          "lng": 77.22027
+        },
+        "isHalt": true,
+        "platform": "14",
+        "speedToNextStationKmph": 42.5,
+        "departure": "22:15",
+        "departureDay": 1,
+        "distance": 0,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      },
+      {
+        "sequence": 2,
+        "station": {
+          "code": "CSB",
+          "name": "Shivaji Bridge",
+          "lat": 28.63359,
+          "lng": 77.2262
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:17",
+        "arrivalDay": 1,
+        "departure": "22:17",
+        "departureDay": 1,
+        "distance": 1.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 3,
+        "station": {
+          "code": "TKJ",
+          "name": "Tilak Bridge",
+          "lat": 28.62796,
+          "lng": 77.23745
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:18",
+        "arrivalDay": 1,
+        "departure": "22:18",
+        "departureDay": 1,
+        "distance": 2.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 4,
+        "station": {
+          "code": "MWC",
+          "name": "Mandawali Chander Vihar Halt",
+          "lat": 28.62942,
+          "lng": 77.28837
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:27",
+        "arrivalDay": 1,
+        "departure": "22:27",
+        "departureDay": 1,
+        "distance": 8.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 5,
+        "station": {
+          "code": "ANVR",
+          "name": "Anand Vihar",
+          "lat": 28.65056,
+          "lng": 77.3154
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:32",
+        "arrivalDay": 1,
+        "departure": "22:32",
+        "departureDay": 1,
+        "distance": 12.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 6,
+        "station": {
+          "code": "CNJ",
+          "name": "Chander Nagar Halt",
+          "lat": 28.66147,
+          "lng": 77.3294
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:35",
+        "arrivalDay": 1,
+        "departure": "22:35",
+        "departureDay": 1,
+        "distance": 14.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 7,
+        "station": {
+          "code": "DSBP",
+          "name": "Delhi Shahdara B Panel",
+          "lat": 28.666,
+          "lng": 77.33521
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:36",
+        "arrivalDay": 1,
+        "departure": "22:36",
+        "departureDay": 1,
+        "distance": 14.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 8,
+        "station": {
+          "code": "SBB",
+          "name": "Sahibabad",
+          "lat": 28.67408,
+          "lng": 77.36456
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 42.5,
+        "arrival": "22:40",
+        "arrivalDay": 1,
+        "departure": "22:40",
+        "departureDay": 1,
+        "distance": 18,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 9,
+        "station": {
+          "code": "GZB",
+          "name": "Ghaziabad",
+          "lat": 28.652901,
+          "lng": 77.428404
+        },
+        "isHalt": true,
+        "platform": "2",
+        "speedToNextStationKmph": 90.9,
+        "arrival": "22:50",
+        "arrivalDay": 1,
+        "departure": "22:52",
+        "departureDay": 1,
+        "haltMinutes": 2,
+        "distance": 24.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      },
+      {
+        "sequence": 10,
+        "station": {
+          "code": "CYZ",
+          "name": "Chipyana Buzurg",
+          "lat": 28.626696,
+          "lng": 77.461757
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "22:55",
+        "arrivalDay": 1,
+        "departure": "22:55",
+        "departureDay": 1,
+        "distance": 29.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 11,
+        "station": {
+          "code": "MIU",
+          "name": "Maripat",
+          "lat": 28.5875,
+          "lng": 77.49581
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "22:58",
+        "arrivalDay": 1,
+        "departure": "22:58",
+        "departureDay": 1,
+        "distance": 34.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 12,
+        "station": {
+          "code": "DER",
+          "name": "Dadri",
+          "lat": 28.53874,
+          "lng": 77.53734
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:03",
+        "arrivalDay": 1,
+        "departure": "23:03",
+        "departureDay": 1,
+        "distance": 41.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 13,
+        "station": {
+          "code": "BRKY",
+          "name": "Boraki",
+          "lat": 28.50772,
+          "lng": 77.56374
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:06",
+        "arrivalDay": 1,
+        "departure": "23:06",
+        "departureDay": 1,
+        "distance": 45.7,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 14,
+        "station": {
+          "code": "AJR",
+          "name": "Ajaibpur",
+          "lat": 28.47289,
+          "lng": 77.5933
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:09",
+        "arrivalDay": 1,
+        "departure": "23:09",
+        "departureDay": 1,
+        "distance": 50.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 15,
+        "station": {
+          "code": "DKDE",
+          "name": "Dankaur",
+          "lat": 28.41649,
+          "lng": 77.64122
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:14",
+        "arrivalDay": 1,
+        "departure": "23:14",
+        "departureDay": 1,
+        "distance": 58.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 16,
+        "station": {
+          "code": "FPMP",
+          "name": "Fatehpur Makrandpur",
+          "lat": 28.37651,
+          "lng": 77.67519
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:18",
+        "arrivalDay": 1,
+        "departure": "23:18",
+        "departureDay": 1,
+        "distance": 63.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 17,
+        "station": {
+          "code": "WAIR",
+          "name": "Wair",
+          "lat": 28.34895,
+          "lng": 77.69859
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:20",
+        "arrivalDay": 1,
+        "departure": "23:20",
+        "departureDay": 1,
+        "distance": 67.7,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 18,
+        "station": {
+          "code": "CHL",
+          "name": "Chola",
+          "lat": 28.31247,
+          "lng": 77.72935
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:24",
+        "arrivalDay": 1,
+        "departure": "23:24",
+        "departureDay": 1,
+        "distance": 72.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 19,
+        "station": {
+          "code": "GNRL",
+          "name": "Gangraul Halt",
+          "lat": 28.2827,
+          "lng": 77.75463
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:26",
+        "arrivalDay": 1,
+        "departure": "23:26",
+        "departureDay": 1,
+        "distance": 76.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 20,
+        "station": {
+          "code": "SKQ",
+          "name": "Sikandarpur",
+          "lat": 28.24755,
+          "lng": 77.78433
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:30",
+        "arrivalDay": 1,
+        "departure": "23:30",
+        "departureDay": 1,
+        "distance": 81.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 21,
+        "station": {
+          "code": "KRJ",
+          "name": "Khurja Jn",
+          "lat": 28.20729,
+          "lng": 77.8186
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:33",
+        "arrivalDay": 1,
+        "departure": "23:33",
+        "departureDay": 1,
+        "distance": 87.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 22,
+        "station": {
+          "code": "KAMP",
+          "name": "Kamalpur",
+          "lat": 28.16325,
+          "lng": 77.85557
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:37",
+        "arrivalDay": 1,
+        "departure": "23:37",
+        "departureDay": 1,
+        "distance": 93.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 23,
+        "station": {
+          "code": "DAR",
+          "name": "Danwar",
+          "lat": 28.126989,
+          "lng": 77.886208
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:41",
+        "arrivalDay": 1,
+        "departure": "23:41",
+        "departureDay": 1,
+        "distance": 98.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 24,
+        "station": {
+          "code": "SOM",
+          "name": "Somna",
+          "lat": 28.05294,
+          "lng": 77.94827
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:47",
+        "arrivalDay": 1,
+        "departure": "23:47",
+        "departureDay": 1,
+        "distance": 108.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 25,
+        "station": {
+          "code": "KLA",
+          "name": "Kulwa",
+          "lat": 27.97939,
+          "lng": 78.01035
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:54",
+        "arrivalDay": 1,
+        "departure": "23:54",
+        "departureDay": 1,
+        "distance": 119,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 26,
+        "station": {
+          "code": "MWUE",
+          "name": "Mahrawal",
+          "lat": 27.9378,
+          "lng": 78.04214
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 90.9,
+        "arrival": "23:58",
+        "arrivalDay": 1,
+        "departure": "23:58",
+        "departureDay": 1,
+        "distance": 124.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 27,
+        "station": {
+          "code": "ALJN",
+          "name": "Aligarh Jn",
+          "lat": 27.88938,
+          "lng": 78.07455
+        },
+        "isHalt": true,
+        "platform": "2",
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:02",
+        "arrivalDay": 2,
+        "departure": "00:04",
+        "departureDay": 2,
+        "haltMinutes": 2,
+        "distance": 130.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      },
+      {
+        "sequence": 28,
+        "station": {
+          "code": "DAQ",
+          "name": "Daud Khan",
+          "lat": 27.8299,
+          "lng": 78.0986
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:09",
+        "arrivalDay": 2,
+        "departure": "00:09",
+        "departureDay": 2,
+        "distance": 138,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 29,
+        "station": {
+          "code": "MXK",
+          "name": "Mandrak",
+          "lat": 27.7692,
+          "lng": 78.1099
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:14",
+        "arrivalDay": 2,
+        "departure": "00:14",
+        "departureDay": 2,
+        "distance": 144.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 30,
+        "station": {
+          "code": "SNS",
+          "name": "Sasni",
+          "lat": 27.7039,
+          "lng": 78.1225
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:20",
+        "arrivalDay": 2,
+        "departure": "00:20",
+        "departureDay": 2,
+        "distance": 152.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 31,
+        "station": {
+          "code": "HRS",
+          "name": "Hathras Jn",
+          "lat": 27.624116,
+          "lng": 78.136927
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:27",
+        "arrivalDay": 2,
+        "departure": "00:27",
+        "departureDay": 2,
+        "distance": 161.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 32,
+        "station": {
+          "code": "PORA",
+          "name": "Pora",
+          "lat": 27.53084,
+          "lng": 78.15457
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:35",
+        "arrivalDay": 2,
+        "departure": "00:35",
+        "departureDay": 2,
+        "distance": 171.7,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 33,
+        "station": {
+          "code": "JLS",
+          "name": "Jalesar Road",
+          "lat": 27.446631,
+          "lng": 78.170061
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:42",
+        "arrivalDay": 2,
+        "departure": "00:42",
+        "departureDay": 2,
+        "distance": 181.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 34,
+        "station": {
+          "code": "CMR",
+          "name": "Chamrola",
+          "lat": 27.389513,
+          "lng": 78.180711
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:46",
+        "arrivalDay": 2,
+        "departure": "00:46",
+        "departureDay": 2,
+        "distance": 187.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 35,
+        "station": {
+          "code": "BRN",
+          "name": "Barhan Jn",
+          "lat": 27.32928,
+          "lng": 78.19175
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:51",
+        "arrivalDay": 2,
+        "departure": "00:51",
+        "departureDay": 2,
+        "distance": 194.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 36,
+        "station": {
+          "code": "MTI",
+          "name": "Mitawali",
+          "lat": 27.259233,
+          "lng": 78.204735
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "00:57",
+        "arrivalDay": 2,
+        "departure": "00:57",
+        "departureDay": 2,
+        "distance": 202.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 37,
+        "station": {
+          "code": "TDL",
+          "name": "Tundla Jn",
+          "lat": 27.20787,
+          "lng": 78.2339
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:02",
+        "arrivalDay": 2,
+        "departure": "01:02",
+        "departureDay": 2,
+        "distance": 209.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 38,
+        "station": {
+          "code": "HNG",
+          "name": "Hirangaon",
+          "lat": 27.17556,
+          "lng": 78.31457
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:09",
+        "arrivalDay": 2,
+        "departure": "01:09",
+        "departureDay": 2,
+        "distance": 217.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 39,
+        "station": {
+          "code": "FZD",
+          "name": "Firozabad",
+          "lat": 27.147599,
+          "lng": 78.386621
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:15",
+        "arrivalDay": 2,
+        "departure": "01:15",
+        "departureDay": 2,
+        "distance": 225.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 40,
+        "station": {
+          "code": "MNR",
+          "name": "Makkhanpur",
+          "lat": 27.115277,
+          "lng": 78.483136
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:22",
+        "arrivalDay": 2,
+        "departure": "01:22",
+        "departureDay": 2,
+        "distance": 235.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 41,
+        "station": {
+          "code": "SKB",
+          "name": "Shikohabad Jn",
+          "lat": 27.08633,
+          "lng": 78.57552
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:30",
+        "arrivalDay": 2,
+        "departure": "01:30",
+        "departureDay": 2,
+        "distance": 245.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 42,
+        "station": {
+          "code": "KAA",
+          "name": "Kaurara",
+          "lat": 27.02883,
+          "lng": 78.66434
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:38",
+        "arrivalDay": 2,
+        "departure": "01:38",
+        "departureDay": 2,
+        "distance": 256.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 43,
+        "station": {
+          "code": "BDN",
+          "name": "Bhadan",
+          "lat": 26.97914,
+          "lng": 78.73722
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:45",
+        "arrivalDay": 2,
+        "departure": "01:45",
+        "departureDay": 2,
+        "distance": 265.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 44,
+        "station": {
+          "code": "BBL",
+          "name": "Balrai",
+          "lat": 26.920713,
+          "lng": 78.823946
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:53",
+        "arrivalDay": 2,
+        "departure": "01:53",
+        "departureDay": 2,
+        "distance": 276.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 45,
+        "station": {
+          "code": "JGR",
+          "name": "Jaswantnagar",
+          "lat": 26.87325,
+          "lng": 78.893764
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "01:59",
+        "arrivalDay": 2,
+        "departure": "01:59",
+        "departureDay": 2,
+        "distance": 285,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 46,
+        "station": {
+          "code": "SB",
+          "name": "Sarai Bhopat",
+          "lat": 26.831437,
+          "lng": 78.955131
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:05",
+        "arrivalDay": 2,
+        "departure": "02:05",
+        "departureDay": 2,
+        "distance": 292.7,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 47,
+        "station": {
+          "code": "ETW",
+          "name": "Etawah Jn",
+          "lat": 26.78691,
+          "lng": 79.02157
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:11",
+        "arrivalDay": 2,
+        "departure": "02:11",
+        "departureDay": 2,
+        "distance": 300.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 48,
+        "station": {
+          "code": "EKL",
+          "name": "Ekdil",
+          "lat": 26.76598,
+          "lng": 79.11879
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:18",
+        "arrivalDay": 2,
+        "departure": "02:18",
+        "departureDay": 2,
+        "distance": 310.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 49,
+        "station": {
+          "code": "BNT",
+          "name": "Bharthana",
+          "lat": 26.7506,
+          "lng": 79.21697
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:26",
+        "arrivalDay": 2,
+        "departure": "02:26",
+        "departureDay": 2,
+        "distance": 320.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 50,
+        "station": {
+          "code": "SHW",
+          "name": "Samhon",
+          "lat": 26.73431,
+          "lng": 79.32076
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:34",
+        "arrivalDay": 2,
+        "departure": "02:34",
+        "departureDay": 2,
+        "distance": 331.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 51,
+        "station": {
+          "code": "GHSR",
+          "name": "Ghasara Halt",
+          "lat": 26.72447,
+          "lng": 79.35575
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:36",
+        "arrivalDay": 2,
+        "departure": "02:36",
+        "departureDay": 2,
+        "distance": 335,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 52,
+        "station": {
+          "code": "ULD",
+          "name": "Achalda",
+          "lat": 26.70202,
+          "lng": 79.40416
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:40",
+        "arrivalDay": 2,
+        "departure": "02:40",
+        "departureDay": 2,
+        "distance": 340.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 53,
+        "station": {
+          "code": "PATA",
+          "name": "Pata",
+          "lat": 26.66698,
+          "lng": 79.4795
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:47",
+        "arrivalDay": 2,
+        "departure": "02:47",
+        "departureDay": 2,
+        "distance": 348.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 54,
+        "station": {
+          "code": "PHD",
+          "name": "Phaphund",
+          "lat": 26.63214,
+          "lng": 79.55459
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "02:53",
+        "arrivalDay": 2,
+        "departure": "02:53",
+        "departureDay": 2,
+        "distance": 357.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 55,
+        "station": {
+          "code": "KNS",
+          "name": "Kanchausi",
+          "lat": 26.59774,
+          "lng": 79.6345
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:00",
+        "arrivalDay": 2,
+        "departure": "03:00",
+        "departureDay": 2,
+        "distance": 366.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 56,
+        "station": {
+          "code": "PJY",
+          "name": "Para Jani Halt",
+          "lat": 26.57724,
+          "lng": 79.68239
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:03",
+        "arrivalDay": 2,
+        "departure": "03:03",
+        "departureDay": 2,
+        "distance": 371.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 57,
+        "station": {
+          "code": "JJK",
+          "name": "Jhinjhak",
+          "lat": 26.55466,
+          "lng": 79.73495
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:08",
+        "arrivalDay": 2,
+        "departure": "03:08",
+        "departureDay": 2,
+        "distance": 377.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 58,
+        "station": {
+          "code": "AAP",
+          "name": "Ambiapur",
+          "lat": 26.51504,
+          "lng": 79.82674
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:15",
+        "arrivalDay": 2,
+        "departure": "03:15",
+        "departureDay": 2,
+        "distance": 387.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 59,
+        "station": {
+          "code": "RURA",
+          "name": "Rura",
+          "lat": 26.48523,
+          "lng": 79.90818
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:22",
+        "arrivalDay": 2,
+        "departure": "03:22",
+        "departureDay": 2,
+        "distance": 396.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 60,
+        "station": {
+          "code": "PTRA",
+          "name": "Patra",
+          "lat": 26.48137,
+          "lng": 79.95869
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:26",
+        "arrivalDay": 2,
+        "departure": "03:26",
+        "departureDay": 2,
+        "distance": 401.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 61,
+        "station": {
+          "code": "RMW",
+          "name": "Roshan Mau",
+          "lat": 26.47939,
+          "lng": 79.98488
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:28",
+        "arrivalDay": 2,
+        "departure": "03:28",
+        "departureDay": 2,
+        "distance": 403.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 62,
+        "station": {
+          "code": "MTO",
+          "name": "Maitha",
+          "lat": 26.4763,
+          "lng": 80.02507
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:31",
+        "arrivalDay": 2,
+        "departure": "03:31",
+        "departureDay": 2,
+        "distance": 407.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 63,
+        "station": {
+          "code": "BPU",
+          "name": "Bhaupur",
+          "lat": 26.46857,
+          "lng": 80.12517
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:38",
+        "arrivalDay": 2,
+        "departure": "03:38",
+        "departureDay": 2,
+        "distance": 417.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 64,
+        "station": {
+          "code": "PNKD",
+          "name": "Panki Dham",
+          "lat": 26.459725,
+          "lng": 80.238383
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:47",
+        "arrivalDay": 2,
+        "departure": "03:47",
+        "departureDay": 2,
+        "distance": 429.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 65,
+        "station": {
+          "code": "GOY",
+          "name": "Govindpuri",
+          "lat": 26.45387,
+          "lng": 80.31279
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:52",
+        "arrivalDay": 2,
+        "departure": "03:52",
+        "departureDay": 2,
+        "distance": 436.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 66,
+        "station": {
+          "code": "GMC",
+          "name": "Kanpur Goods Marshal",
+          "lat": 26.452144,
+          "lng": 80.339866
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 80.4,
+        "arrival": "03:54",
+        "arrivalDay": 2,
+        "departure": "03:54",
+        "departureDay": 2,
+        "distance": 439.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 67,
+        "station": {
+          "code": "CNB",
+          "name": "Kanpur Central",
+          "lat": 26.454617,
+          "lng": 80.350559
+        },
+        "isHalt": true,
+        "platform": "6",
+        "speedToNextStationKmph": 77.7,
+        "arrival": "03:55",
+        "arrivalDay": 2,
+        "departure": "04:00",
+        "departureDay": 2,
+        "haltMinutes": 5,
+        "distance": 440.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      },
+      {
+        "sequence": 68,
+        "station": {
+          "code": "CNBI",
+          "name": "Chandari",
+          "lat": 26.42796,
+          "lng": 80.36008
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:04",
+        "arrivalDay": 2,
+        "departure": "04:04",
+        "departureDay": 2,
+        "distance": 445,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 69,
+        "station": {
+          "code": "CHK",
+          "name": "Chakeri",
+          "lat": 26.38023,
+          "lng": 80.40805
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:09",
+        "arrivalDay": 2,
+        "departure": "04:09",
+        "departureDay": 2,
+        "distance": 452.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 70,
+        "station": {
+          "code": "RXM",
+          "name": "Rooma",
+          "lat": 26.35124,
+          "lng": 80.43705
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:12",
+        "arrivalDay": 2,
+        "departure": "04:12",
+        "departureDay": 2,
+        "distance": 456.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 71,
+        "station": {
+          "code": "SSL",
+          "name": "Sirsaul",
+          "lat": 26.29594,
+          "lng": 80.46418
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:18",
+        "arrivalDay": 2,
+        "departure": "04:18",
+        "departureDay": 2,
+        "distance": 463.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 72,
+        "station": {
+          "code": "PMPR",
+          "name": "Prempur",
+          "lat": 26.24526,
+          "lng": 80.48344
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:22",
+        "arrivalDay": 2,
+        "departure": "04:22",
+        "departureDay": 2,
+        "distance": 469.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 73,
+        "station": {
+          "code": "KBN",
+          "name": "Karbigwan",
+          "lat": 26.20147,
+          "lng": 80.50261
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:26",
+        "arrivalDay": 2,
+        "departure": "04:26",
+        "departureDay": 2,
+        "distance": 474.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 74,
+        "station": {
+          "code": "AUNG",
+          "name": "Aung",
+          "lat": 26.16018,
+          "lng": 80.54764
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:31",
+        "arrivalDay": 2,
+        "departure": "04:31",
+        "departureDay": 2,
+        "distance": 480.9,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 75,
+        "station": {
+          "code": "BKO",
+          "name": "Bindki Road",
+          "lat": 26.1167,
+          "lng": 80.58091
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:36",
+        "arrivalDay": 2,
+        "departure": "04:36",
+        "departureDay": 2,
+        "distance": 486.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 76,
+        "station": {
+          "code": "KSQ",
+          "name": "Kanspur Gugauli",
+          "lat": 26.06533,
+          "lng": 80.63413
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:42",
+        "arrivalDay": 2,
+        "departure": "04:42",
+        "departureDay": 2,
+        "distance": 494.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 77,
+        "station": {
+          "code": "MWH",
+          "name": "Malwan",
+          "lat": 26.01775,
+          "lng": 80.68557
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:48",
+        "arrivalDay": 2,
+        "departure": "04:48",
+        "departureDay": 2,
+        "distance": 502,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 78,
+        "station": {
+          "code": "KKS",
+          "name": "Kurasti Kalan",
+          "lat": 25.9589,
+          "lng": 80.74933
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 77.7,
+        "arrival": "04:55",
+        "arrivalDay": 2,
+        "departure": "04:55",
+        "departureDay": 2,
+        "distance": 511.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 79,
+        "station": {
+          "code": "FTP",
+          "name": "Fatehpur",
+          "lat": 25.91702,
+          "lng": 80.80164
+        },
+        "isHalt": true,
+        "platform": "2",
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:00",
+        "arrivalDay": 2,
+        "departure": "05:02",
+        "departureDay": 2,
+        "haltMinutes": 2,
+        "distance": 518.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      },
+      {
+        "sequence": 80,
+        "station": {
+          "code": "RAMA",
+          "name": "Ramva",
+          "lat": 25.89057,
+          "lng": 80.85314
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:08",
+        "arrivalDay": 2,
+        "departure": "05:08",
+        "departureDay": 2,
+        "distance": 524.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 81,
+        "station": {
+          "code": "FYZ",
+          "name": "Faizullapur",
+          "lat": 25.86741,
+          "lng": 80.89794
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:13",
+        "arrivalDay": 2,
+        "departure": "05:13",
+        "departureDay": 2,
+        "distance": 529.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 82,
+        "station": {
+          "code": "RUB",
+          "name": "Rasulabad",
+          "lat": 25.82673,
+          "lng": 80.97698
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:22",
+        "arrivalDay": 2,
+        "departure": "05:22",
+        "departureDay": 2,
+        "distance": 538.4,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 83,
+        "station": {
+          "code": "SNIE",
+          "name": "Sath Naraini",
+          "lat": 25.79492,
+          "lng": 81.03858
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:30",
+        "arrivalDay": 2,
+        "departure": "05:30",
+        "departureDay": 2,
+        "distance": 545.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 84,
+        "station": {
+          "code": "KGA",
+          "name": "Khaga",
+          "lat": 25.76237,
+          "lng": 81.10126
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:37",
+        "arrivalDay": 2,
+        "departure": "05:37",
+        "departureDay": 2,
+        "distance": 552.7,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 85,
+        "station": {
+          "code": "KTCE",
+          "name": "Katoghan",
+          "lat": 25.73057,
+          "lng": 81.16289
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:44",
+        "arrivalDay": 2,
+        "departure": "05:44",
+        "departureDay": 2,
+        "distance": 559.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 86,
+        "station": {
+          "code": "KUW",
+          "name": "Kanwar",
+          "lat": 25.70351,
+          "lng": 81.2149
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:50",
+        "arrivalDay": 2,
+        "departure": "05:50",
+        "departureDay": 2,
+        "distance": 565.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 87,
+        "station": {
+          "code": "ASCE",
+          "name": "Athsarai",
+          "lat": 25.67888,
+          "lng": 81.26235
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "05:56",
+        "arrivalDay": 2,
+        "departure": "05:56",
+        "departureDay": 2,
+        "distance": 571.3,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 88,
+        "station": {
+          "code": "SRO",
+          "name": "Sirathu",
+          "lat": 25.64872,
+          "lng": 81.32012
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:02",
+        "arrivalDay": 2,
+        "departure": "06:02",
+        "departureDay": 2,
+        "distance": 578,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 89,
+        "station": {
+          "code": "SJT",
+          "name": "Shujaatpur",
+          "lat": 25.60593,
+          "lng": 81.40228
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:12",
+        "arrivalDay": 2,
+        "departure": "06:12",
+        "departureDay": 2,
+        "distance": 587.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 90,
+        "station": {
+          "code": "BDNP",
+          "name": "Bidanpur",
+          "lat": 25.585387,
+          "lng": 81.441592
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:17",
+        "arrivalDay": 2,
+        "departure": "06:17",
+        "departureDay": 2,
+        "distance": 592.1,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 91,
+        "station": {
+          "code": "BRE",
+          "name": "Bharwari",
+          "lat": 25.55949,
+          "lng": 81.49109
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:22",
+        "arrivalDay": 2,
+        "departure": "06:22",
+        "departureDay": 2,
+        "distance": 597.8,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 92,
+        "station": {
+          "code": "MNJ",
+          "name": "Manoharganj",
+          "lat": 25.52434,
+          "lng": 81.55817
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:30",
+        "arrivalDay": 2,
+        "departure": "06:30",
+        "departureDay": 2,
+        "distance": 605.6,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 93,
+        "station": {
+          "code": "SYWN",
+          "name": "Saiyid Sarawan",
+          "lat": 25.49033,
+          "lng": 81.62314
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:38",
+        "arrivalDay": 2,
+        "departure": "06:38",
+        "departureDay": 2,
+        "distance": 613.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 94,
+        "station": {
+          "code": "MRE",
+          "name": "Manauri",
+          "lat": 25.47045,
+          "lng": 81.66077
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:42",
+        "arrivalDay": 2,
+        "departure": "06:42",
+        "departureDay": 2,
+        "distance": 617.5,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 95,
+        "station": {
+          "code": "BMU",
+          "name": "Bamhrauli",
+          "lat": 25.44495,
+          "lng": 81.73869
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:51",
+        "arrivalDay": 2,
+        "departure": "06:51",
+        "departureDay": 2,
+        "distance": 626,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 96,
+        "station": {
+          "code": "SFG",
+          "name": "Subedarganj",
+          "lat": 25.43999,
+          "lng": 81.79037
+        },
+        "isHalt": false,
+        "speedToNextStationKmph": 59.4,
+        "arrival": "06:56",
+        "arrivalDay": 2,
+        "departure": "06:56",
+        "departureDay": 2,
+        "distance": 631.2,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0
+      },
+      {
+        "sequence": 97,
+        "station": {
+          "code": "PRYJ",
+          "name": "Prayagraj Jn",
+          "lat": 25.44572,
+          "lng": 81.82639
+        },
+        "isHalt": true,
+        "platform": "1",
+        "arrival": "07:00",
+        "arrivalDay": 2,
+        "distance": 635,
+        "isReversal": false,
+        "isReversed": false,
+        "legIndex": 0,
+        "coachPosition": "ENG-SLRD-GEN-GEN-S1-S2-S3-S4-S5-A1-A2-A3-A4-H1-H2-B1-B2-B3-S6-S7-S8-S9-GEN-GEN-LPR"
+      }
+    ]
+  },
+  "meta": {
+    "timestamp": "2026-12-18T20:46:59+05:30",
+    "traceId": "59a09eb2-654c-45b7-ab89-0d778d6d89ec",
+    "source": "database",
+    "executionTime": 22
+  }
+}

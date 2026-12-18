@@ -152,6 +152,8 @@ class KohraStore:
         self.use_memory = use_memory
 
         self._mem_trains: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._mem_boards: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._mem_json: dict[str, tuple[float, dict[str, Any]]] = {}
         self._mem_weather: dict[str, tuple[float, dict[str, Any]]] = {}
         self._mem_journeys: dict[str, dict[str, Any]] = {}
         self._mem_quota = MonthlyQuotaGuard(
@@ -234,6 +236,92 @@ class KohraStore:
             source="CACHED_LIVE" if rec.get("source") != "SIMULATED_FOG" else "SIMULATED_FOG",
             status_note=str(rec.get("status_note", "")),
         )
+
+    def save_board_summary(
+        self,
+        station_code: str,
+        avg_delay_min: float,
+        train_count: int,
+        captured_at_iso: str,
+        ttl_hours: int | None = None,
+    ) -> None:
+        code = station_code.upper()
+        ttl_h = ttl_hours if ttl_hours is not None else self.settings.railradar_cache_ttl_hours
+        expires_at = int(time.time() + ttl_h * 3600)
+        rec = {
+            "station_code": code,
+            "avg_delay_min": float(avg_delay_min),
+            "train_count": int(train_count),
+            "captured_at_iso": captured_at_iso,
+            "expires_at": expires_at,
+        }
+        if self.use_memory:
+            self._mem_boards[code] = (float(expires_at), rec)
+            return
+        self._snapshots_table.put_item(
+            Item=_to_ddb({"PK": f"BOARD#{code}", "SK": "LATEST", **rec, "ttl": expires_at})
+        )
+
+    def get_board_summary(self, station_code: str) -> dict[str, Any] | None:
+        code = station_code.upper()
+        now = time.time()
+        if self.use_memory:
+            entry = self._mem_boards.get(code)
+            if not entry or entry[0] < now:
+                return None
+            return entry[1]
+        resp = self._snapshots_table.get_item(Key={"PK": f"BOARD#{code}", "SK": "LATEST"})
+        item = resp.get("Item")
+        if not item:
+            return None
+        rec = _from_ddb(item)
+        if float(rec.get("expires_at", 0)) < now:
+            return None
+        return rec
+
+    # --- Generic 24h JSON Cache (Real RailRadar Schedules & Trains-Between) ---
+
+    def save_cached_json(
+        self,
+        pk: str,
+        sk: str,
+        payload: dict[str, Any],
+        ttl_hours: int = 24,
+    ) -> None:
+        expires_at = int(time.time() + ttl_hours * 3600)
+        key = f"{pk}|{sk}"
+        if self.use_memory:
+            self._mem_json[key] = (float(expires_at), payload)
+            return
+        self._snapshots_table.put_item(
+            Item=_to_ddb(
+                {
+                    "PK": pk,
+                    "SK": sk,
+                    "payload_json": json.dumps(payload, separators=(",", ":")),
+                    "expires_at": expires_at,
+                    "ttl": expires_at,
+                }
+            )
+        )
+
+    def get_cached_json(self, pk: str, sk: str) -> dict[str, Any] | None:
+        now = time.time()
+        key = f"{pk}|{sk}"
+        if self.use_memory:
+            entry = self._mem_json.get(key)
+            if not entry or entry[0] < now:
+                return None
+            return entry[1]
+        resp = self._snapshots_table.get_item(Key={"PK": pk, "SK": sk})
+        item = resp.get("Item")
+        if not item:
+            return None
+        rec = _from_ddb(item)
+        if float(rec.get("expires_at", 0)) < now:
+            return None
+        raw = rec.get("payload_json")
+        return json.loads(str(raw)) if raw else None
 
     # --- Station Fog Forecasts (3h TTL) ---
 

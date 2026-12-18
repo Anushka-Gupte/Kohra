@@ -13,15 +13,25 @@ SRC_DIR = str(Path(__file__).resolve().parent / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-# Default to in-memory local store unless caller explicitly disables it
+# Load root .env if present (without overriding explicit shell env vars)
+_dotenv = Path(__file__).resolve().parents[1] / ".env"
+if _dotenv.exists():
+    for _line in _dotenv.read_text(encoding="utf-8").splitlines():
+        _s = _line.strip()
+        if "=" in _s and not _s.startswith("#"):
+            _k, _v = _s.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+# Default to in-memory local cache with REAL live Open-Meteo + RailRadar data
 os.environ.setdefault("KOHRA_LOCAL_MEMORY", "true")
-os.environ.setdefault("DATA_MODE", "SIMULATED")
+os.environ.setdefault("DATA_MODE", "LIVE")
 
 from handlers.api_handlers import (  # noqa: E402
     analyze_handler,
     catalog_handler,
     corridors_status_handler,
     health_handler,
+    train_lookup_handler,
     watchlist_handler,
 )
 from handlers.http_utils import CORS_HEADERS, build_runtime, error_response  # noqa: E402
@@ -66,6 +76,9 @@ class KohraLocalHandler(BaseHTTPRequestHandler):
             resp = health_handler(event, None, runtime=RUNTIME)
         elif method == "GET" and path == "/api/catalog":
             resp = catalog_handler(event, None, runtime=RUNTIME)
+        elif method == "GET" and path.startswith("/api/train/"):
+            event["pathParameters"] = {"train_number": path.split("/api/train/", 1)[1]}
+            resp = train_lookup_handler(event, None, runtime=RUNTIME)
         elif method == "GET" and path == "/api/corridors/status":
             resp = corridors_status_handler(event, None, runtime=RUNTIME)
         elif method == "POST" and path == "/api/analyze":
@@ -97,7 +110,10 @@ class KohraLocalHandler(BaseHTTPRequestHandler):
 def main() -> None:
     port = int(os.getenv("PORT", "3000"))
     server = HTTPServer(("127.0.0.1", port), KohraLocalHandler)
-    print(f"Fog Mode (Kohra) local API running on http://127.0.0.1:{port} (SIMULATED, in-memory)")
+    print(
+        f"Kohra local API running on http://127.0.0.1:{port} "
+        f"(DATA_MODE={os.getenv('DATA_MODE', 'LIVE')}, real Open-Meteo + RailRadar)"
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:

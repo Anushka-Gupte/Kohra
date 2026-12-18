@@ -11,9 +11,9 @@ Parameters:
     AllowedValues: [dev, prod]
   DataMode:
     Type: String
-    Default: SIMULATED
-    AllowedValues: [SIMULATED, LIVE]
-    Description: SIMULATED uses 0 RailRadar calls; LIVE enables quota-guarded calls.
+    Default: LIVE
+    AllowedValues: [LIVE, SIMULATED]
+    Description: LIVE uses real Open-Meteo + quota-guarded RailRadar data; SIMULATED is offline test-only.
   RailRadarApiKey:
     Type: String
     Default: ''
@@ -195,6 +195,23 @@ Resources:
           Properties:
             ApiId: !Ref KohraHttpApi
             Path: /api/catalog
+            Method: GET
+
+  TrainLookupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-train-lookup-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.train_lookup_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+      Events:
+        TrainLookupApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/train/{train_number}
             Method: GET
 
   CorridorStatusFunction:

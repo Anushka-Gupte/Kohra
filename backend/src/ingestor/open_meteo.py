@@ -232,9 +232,11 @@ class OpenMeteoClient:
         cache_ttl_hours: int = 3,
         timeout_sec: float = 10.0,
         http_get_fn: Any | None = None,
+        strict_live: bool = False,
     ) -> None:
         self.cache_ttl_sec = cache_ttl_hours * 3600
         self.timeout_sec = timeout_sec
+        self.strict_live = strict_live
         self._http_get = http_get_fn or self._default_http_get
         self._cache: dict[str, tuple[float, StationFogForecast]] = {}
 
@@ -283,8 +285,8 @@ class OpenMeteoClient:
             )
             self._cache[station.code] = (now, forecast)
             return forecast
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError):
-            # Shared Lambda IP 429 or transient network error: return stale cache if available
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError) as exc:
+            # Shared Lambda IP 429 or transient network error: return stale real cache if available
             if cached is not None:
                 _, stale_forecast = cached
                 return StationFogForecast(
@@ -293,6 +295,10 @@ class OpenMeteoClient:
                     source="OPEN_METEO_CACHED",
                     hourly=stale_forecast.hourly,
                 )
+            if self.strict_live:
+                raise RuntimeError(
+                    f"Live Open-Meteo weather temporarily unavailable for {station.code}."
+                ) from exc
             return generate_simulated_fog_forecast(station, scenario=fallback_scenario)
 
     def fetch_historical_archive(

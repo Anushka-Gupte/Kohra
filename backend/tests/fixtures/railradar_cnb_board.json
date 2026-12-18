@@ -1,0 +1,1744 @@
+{
+  "success": true,
+  "data": {
+    "station": {
+      "code": "CNB",
+      "name": "Kanpur Central",
+      "city": "Kanpur",
+      "elevation_m": 127,
+      "lat": 26.454617,
+      "lng": 80.350559
+    },
+    "window": {
+      "from": "16:21",
+      "to": "22:21",
+      "hoursBack": 2,
+      "hoursAhead": 4
+    },
+    "trains": [
+      {
+        "train": {
+          "number": "11110",
+          "name": "Virangana Lakshmibai Jhansi InterCity Express",
+          "type": "Mail/Express",
+          "source": "LJN",
+          "destination": "VGLJ",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 13,
+          "arrival": "18:10",
+          "departure": "18:15",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 71.8,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "at-station",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:17:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:22:00+05:30",
+          "delayMinutes": 7
+        }
+      },
+      {
+        "train": {
+          "number": "15558",
+          "name": "Anand Vihar - Darbhanga Amrit Bharat Express",
+          "type": "Amrit Bharat Express",
+          "source": "ANVT",
+          "destination": "DBG",
+          "runDays": [
+            "tue",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 62,
+          "arrival": "20:10",
+          "departure": "20:15",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 428.2,
+          "isHalt": true,
+          "platform": "6"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-19T06:30:00+05:30",
+          "expectedDepartureTime": "2026-12-19T06:35:00+05:30",
+          "delayMinutes": 620
+        }
+      },
+      {
+        "train": {
+          "number": "19726",
+          "name": "Darbhanga - Khatipura Amrit Bharat Express",
+          "type": "Amrit Bharat Express",
+          "source": "DBG",
+          "destination": "KWP",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ]
+        },
+        "stop": {
+          "sequence": 117,
+          "arrival": "22:00",
+          "departure": "22:05",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 686.6,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-19T08:31:00+05:30",
+          "expectedDepartureTime": "2026-12-19T08:36:00+05:30",
+          "delayMinutes": 631
+        }
+      },
+      {
+        "train": {
+          "number": "12566",
+          "name": "Bihar Sampark Kranti Express",
+          "type": "Superfast Express",
+          "source": "NDLS",
+          "destination": "DBG",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "18:10",
+          "departure": "18:15",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:19:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:24:00+05:30",
+          "delayMinutes": 9
+        }
+      },
+      {
+        "train": {
+          "number": "12398",
+          "name": "Mahabodhi Express",
+          "type": "Superfast Express",
+          "source": "NDLS",
+          "destination": "GAYA",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "17:55",
+          "departure": "18:00",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "5"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:21:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:26:00+05:30",
+          "delayMinutes": 26
+        }
+      },
+      {
+        "train": {
+          "number": "22425",
+          "name": "Ayodhya Cantt - Anand Vihar Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "source": "AYC",
+          "destination": "ANVT",
+          "runDays": [
+            "mon",
+            "tue",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 32,
+          "arrival": "18:35",
+          "departure": "18:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 199.8,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:22:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:27:00+05:30",
+          "delayMinutes": -13
+        }
+      },
+      {
+        "train": {
+          "number": "64594",
+          "name": "Kanpur Central - Fatehpur MEMU",
+          "type": "MEMU",
+          "source": "CNB",
+          "destination": "FTP",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 1,
+          "arrival": null,
+          "departure": "18:25",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 0,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedDepartureTime": "2026-12-18T18:25:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "64174",
+          "name": "Brahmavart - Kanpur Central MEMU Express",
+          "type": "MEMU",
+          "source": "BRT",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 6,
+          "arrival": "18:20",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 26.4,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:32:00+05:30",
+          "delayMinutes": 12
+        }
+      },
+      {
+        "train": {
+          "number": "12368",
+          "name": "Vikramshila Express",
+          "type": "Superfast Express",
+          "source": "ANVT",
+          "destination": "BGP",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 62,
+          "arrival": "18:25",
+          "departure": "18:30",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 428.2,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:32:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:37:00+05:30",
+          "delayMinutes": 7
+        }
+      },
+      {
+        "train": {
+          "number": "64214",
+          "name": "Kanpur Central - Lucknow MEMU",
+          "type": "MEMU",
+          "source": "CNB",
+          "destination": "LKO",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 1,
+          "arrival": null,
+          "departure": "18:50",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 0,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedDepartureTime": "2026-12-18T18:50:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "11123",
+          "name": "Gwalior - Barauni Mail",
+          "type": "Mail/Express",
+          "source": "GWL",
+          "destination": "BJU",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 41,
+          "arrival": "18:50",
+          "departure": "19:00",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 317.9,
+          "isHalt": true,
+          "platform": "6"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T18:50:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:00:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "22435",
+          "name": "Varanasi - New Delhi Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "source": "BSB",
+          "destination": "NDLS",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 54,
+          "arrival": "18:30",
+          "departure": "18:32",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 318.9,
+          "isHalt": true,
+          "platform": "1"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:02:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:04:00+05:30",
+          "delayMinutes": 32
+        }
+      },
+      {
+        "train": {
+          "number": "14117",
+          "name": "Kalindi Express",
+          "type": "Mail/Express",
+          "source": "PRYJ",
+          "destination": "BNW",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 31,
+          "arrival": "18:15",
+          "departure": "18:20",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 194.6,
+          "isHalt": true,
+          "platform": "6"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:04:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:09:00+05:30",
+          "delayMinutes": 49
+        }
+      },
+      {
+        "train": {
+          "number": "18062",
+          "name": "Santragachi Weekly Express",
+          "type": "Mail/Express",
+          "source": "KWP",
+          "destination": "SRC",
+          "runDays": [
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 68,
+          "arrival": "18:45",
+          "departure": "18:50",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 478,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:10:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:15:00+05:30",
+          "delayMinutes": 25
+        }
+      },
+      {
+        "train": {
+          "number": "20175",
+          "name": "Banaras - Agra Cantt Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "source": "BNRS",
+          "destination": "AGC",
+          "runDays": [
+            "mon",
+            "tue",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 53,
+          "arrival": "18:47",
+          "departure": "18:52",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 315.3,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:10:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:15:00+05:30",
+          "delayMinutes": 23
+        }
+      },
+      {
+        "train": {
+          "number": "64589",
+          "name": "Kanpur Central - Phaphund MEMU",
+          "type": "MEMU",
+          "source": "CNB",
+          "destination": "PHD",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 1,
+          "arrival": null,
+          "departure": "19:10",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 0,
+          "isHalt": true,
+          "platform": "10"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedDepartureTime": "2026-12-18T19:10:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "15205",
+          "name": "Chitrakoot Express",
+          "type": "Mail/Express",
+          "source": "LJN",
+          "destination": "JBP",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 13,
+          "arrival": "19:00",
+          "departure": "19:05",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 71.8,
+          "isHalt": true,
+          "platform": "1"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:13:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:18:00+05:30",
+          "delayMinutes": 13
+        }
+      },
+      {
+        "train": {
+          "number": "64702",
+          "name": "Lucknow - VGL Jhansi MEMU",
+          "type": "MEMU",
+          "source": "LKO",
+          "destination": "VGLJ",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 14,
+          "arrival": "18:45",
+          "departure": "18:50",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 72,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:33:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:38:00+05:30",
+          "delayMinutes": 48
+        }
+      },
+      {
+        "train": {
+          "number": "14217",
+          "name": "Unchahar Express",
+          "type": "Mail/Express",
+          "source": "PYGS",
+          "destination": "CDG",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 36,
+          "arrival": "19:35",
+          "departure": "19:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 211.9,
+          "isHalt": true,
+          "platform": "2"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:44:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:49:00+05:30",
+          "delayMinutes": 9
+        }
+      },
+      {
+        "train": {
+          "number": "12420",
+          "name": "Gomti Express",
+          "type": "Superfast Express",
+          "source": "NDLS",
+          "destination": "LKO",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "19:45",
+          "departure": "19:50",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:11:00+05:30",
+          "expectedDepartureTime": "2026-12-18T20:16:00+05:30",
+          "delayMinutes": 26
+        }
+      },
+      {
+        "train": {
+          "number": "22416",
+          "name": "New Delhi - Varanasi Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "source": "NDLS",
+          "destination": "BSB",
+          "runDays": [
+            "mon",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "19:08",
+          "departure": "19:12",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "5"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:18:00+05:30",
+          "expectedDepartureTime": "2026-12-18T20:22:00+05:30",
+          "delayMinutes": 70
+        }
+      },
+      {
+        "train": {
+          "number": "64255",
+          "name": "Utraitia - Kanpur Central MEMU",
+          "type": "MEMU",
+          "source": "UTR",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 17,
+          "arrival": "20:20",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 84.3,
+          "isHalt": true,
+          "platform": "2"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:20:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "15707",
+          "name": "Amrapali Express",
+          "type": "Mail/Express",
+          "source": "KIR",
+          "destination": "ASR",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 161,
+          "arrival": "19:50",
+          "departure": "19:55",
+          "day": 2,
+          "departureDay": 2,
+          "distance": 921.9,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-17",
+          "expectedArrivalTime": "2026-12-18T20:33:00+05:30",
+          "expectedDepartureTime": "2026-12-18T20:38:00+05:30",
+          "delayMinutes": 43
+        }
+      },
+      {
+        "train": {
+          "number": "14153",
+          "name": "Anand Vihar Terminal Express",
+          "type": "Mail/Express",
+          "source": "CNB",
+          "destination": "ANVT",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 1,
+          "arrival": null,
+          "departure": "20:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 0,
+          "isHalt": true,
+          "platform": "1"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedDepartureTime": "2026-12-18T20:40:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "20840",
+          "name": "New Delhi - Ranchi Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "RNC",
+          "runDays": [
+            "mon",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "20:50",
+          "departure": "20:55",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:55:00+05:30",
+          "expectedDepartureTime": "2026-12-18T21:00:00+05:30",
+          "delayMinutes": 5
+        }
+      },
+      {
+        "train": {
+          "number": "12034",
+          "name": "New Delhi - Kanpur Central Shatabdi Express",
+          "type": "Shatabdi Express",
+          "source": "NDLS",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "20:50",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:58:00+05:30",
+          "delayMinutes": 8
+        }
+      },
+      {
+        "train": {
+          "number": "14005",
+          "name": "Lichchavi Express",
+          "type": "Mail/Express",
+          "source": "SMI",
+          "destination": "ANVT",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 128,
+          "arrival": "20:50",
+          "departure": "20:55",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 768,
+          "isHalt": true,
+          "platform": "1"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T20:59:00+05:30",
+          "expectedDepartureTime": "2026-12-18T21:04:00+05:30",
+          "delayMinutes": 9
+        }
+      },
+      {
+        "train": {
+          "number": "64604",
+          "name": "Etawah - Kanpur Central MEMU",
+          "type": "MEMU",
+          "source": "ETW",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 21,
+          "arrival": "20:30",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 139.4,
+          "isHalt": true,
+          "platform": "10"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:08:00+05:30",
+          "delayMinutes": 38
+        }
+      },
+      {
+        "train": {
+          "number": "12424",
+          "name": "New Delhi - Dibrugarh Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "DBRG",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "21:00",
+          "departure": "21:05",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:15:00+05:30",
+          "expectedDepartureTime": "2026-12-18T21:20:00+05:30",
+          "delayMinutes": 15
+        }
+      },
+      {
+        "train": {
+          "number": "14163",
+          "name": "Sangam Express",
+          "type": "Mail/Express",
+          "source": "SFG",
+          "destination": "MTC",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 30,
+          "arrival": "21:15",
+          "departure": "21:20",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 190.8,
+          "isHalt": true,
+          "platform": "2"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:24:00+05:30",
+          "expectedDepartureTime": "2026-12-18T21:29:00+05:30",
+          "delayMinutes": 9
+        }
+      },
+      {
+        "train": {
+          "number": "54325",
+          "name": "Sitapur City - Kanpur Central Passenger",
+          "type": "Passenger",
+          "source": "SPC",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 30,
+          "arrival": "20:05",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 177.4,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:28:00+05:30",
+          "delayMinutes": 83
+        }
+      },
+      {
+        "train": {
+          "number": "14101",
+          "name": "Kanpur Central InterCity Express",
+          "type": "Mail/Express",
+          "source": "PYGS",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 36,
+          "arrival": "21:05",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 211.9,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:32:00+05:30",
+          "delayMinutes": 27
+        }
+      },
+      {
+        "train": {
+          "number": "12306",
+          "name": "New Delhi - Howrah Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "HWH",
+          "runDays": [
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "21:30",
+          "departure": "21:35",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "6"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T21:55:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:00:00+05:30",
+          "delayMinutes": 25
+        }
+      },
+      {
+        "train": {
+          "number": "22812",
+          "name": "New Delhi - Bhubaneswar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "BBS",
+          "runDays": [
+            "mon",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "21:40",
+          "departure": "21:45",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:09:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:14:00+05:30",
+          "delayMinutes": 29
+        }
+      },
+      {
+        "train": {
+          "number": "12310",
+          "name": "New Delhi - Rajendra Nagar Tejas Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "RJPB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "21:50",
+          "departure": "21:55",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "4"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:12:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:17:00+05:30",
+          "delayMinutes": 22
+        }
+      },
+      {
+        "train": {
+          "number": "09184",
+          "name": "Mau - Mumbai Central Special",
+          "type": "Train on Demand",
+          "source": "MAU",
+          "destination": "MMCT",
+          "runDays": [
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 69,
+          "arrival": "22:15",
+          "departure": "22:20",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 412,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:15:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:20:00+05:30",
+          "delayMinutes": 0
+        }
+      },
+      {
+        "train": {
+          "number": "12397",
+          "name": "Mahabodhi Express",
+          "type": "Superfast Express",
+          "source": "GAYA",
+          "destination": "NDLS",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 84,
+          "arrival": "22:05",
+          "departure": "22:10",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 552.5,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:30:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:35:00+05:30",
+          "delayMinutes": 25
+        }
+      },
+      {
+        "train": {
+          "number": "12314",
+          "name": "New Delhi - Sealdah Rajdhani Express",
+          "type": "Rajdhani Express",
+          "source": "NDLS",
+          "destination": "SDAH",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "21:10",
+          "departure": "21:15",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "5"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:37:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:42:00+05:30",
+          "delayMinutes": 87
+        }
+      },
+      {
+        "train": {
+          "number": "22406",
+          "name": "Anand Vihar - Bhagalpur Garib Rath Express",
+          "type": "Garib Rath Express",
+          "source": "ANVT",
+          "destination": "BGP",
+          "runDays": [
+            "mon",
+            "wed",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 62,
+          "arrival": "22:12",
+          "departure": "22:17",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 428.2,
+          "isHalt": true,
+          "platform": "5"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T22:38:00+05:30",
+          "expectedDepartureTime": "2026-12-18T22:43:00+05:30",
+          "delayMinutes": 26
+        }
+      },
+      {
+        "train": {
+          "number": "22441",
+          "name": "Kanpur Central InterCity Express",
+          "type": "Superfast Express",
+          "source": "CKTD",
+          "destination": "CNB",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 49,
+          "arrival": "21:50",
+          "departure": null,
+          "day": 1,
+          "departureDay": 1,
+          "distance": 325.3,
+          "isHalt": true,
+          "platform": "3"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T23:07:00+05:30",
+          "delayMinutes": 77
+        }
+      },
+      {
+        "train": {
+          "number": "55346",
+          "name": "Kasganj - Lucknow Jn. Passenger",
+          "type": "Passenger",
+          "source": "KSJ",
+          "destination": "LJN",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 43,
+          "arrival": "22:05",
+          "departure": "22:10",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 247.4,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T23:15:00+05:30",
+          "expectedDepartureTime": "2026-12-18T23:20:00+05:30",
+          "delayMinutes": 70
+        }
+      },
+      {
+        "train": {
+          "number": "02570",
+          "name": "Darbhanga Special Fare Clone Special",
+          "type": "Train on Demand",
+          "source": "NDLS",
+          "destination": "DBG",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "17:55",
+          "departure": "18:00",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "6"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T23:32:00+05:30",
+          "expectedDepartureTime": "2026-12-18T23:37:00+05:30",
+          "delayMinutes": 337
+        }
+      },
+      {
+        "train": {
+          "number": "15733",
+          "name": "Farakka Express",
+          "type": "Mail/Express",
+          "source": "BLGT",
+          "destination": "BTI",
+          "runDays": [
+            "mon",
+            "thu",
+            "sat"
+          ]
+        },
+        "stop": {
+          "sequence": 227,
+          "arrival": "21:40",
+          "departure": "21:45",
+          "day": 2,
+          "departureDay": 2,
+          "distance": 1094.3,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-17",
+          "expectedArrivalTime": "2026-12-18T23:33:00+05:30",
+          "expectedDepartureTime": "2026-12-18T23:38:00+05:30",
+          "delayMinutes": 113
+        }
+      },
+      {
+        "train": {
+          "number": "82502",
+          "name": "Lucknow Jn. IRCTC Tejas Express",
+          "type": "Tejas Express",
+          "source": "NDLS",
+          "destination": "LJN",
+          "runDays": [
+            "mon",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 67,
+          "arrival": "20:35",
+          "departure": "20:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 440.4,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T23:35:00+05:30",
+          "expectedDepartureTime": "2026-12-18T23:40:00+05:30",
+          "delayMinutes": 180
+        }
+      },
+      {
+        "train": {
+          "number": "15026",
+          "name": "Mau Express",
+          "type": "Mail/Express",
+          "source": "ANVT",
+          "destination": "MAU",
+          "runDays": [
+            "mon",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 62,
+          "arrival": "19:05",
+          "departure": "19:15",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 428.2,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "cancelled",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-18T19:05:00+05:30",
+          "expectedDepartureTime": "2026-12-18T19:15:00+05:30"
+        }
+      },
+      {
+        "train": {
+          "number": "02569",
+          "name": "New Delhi Special Fare Clone Special",
+          "type": "Train on Demand",
+          "source": "DBG",
+          "destination": "NDLS",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 126,
+          "arrival": "21:35",
+          "departure": "21:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 728.7,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-19T00:50:00+05:30",
+          "expectedDepartureTime": "2026-12-19T00:55:00+05:30",
+          "delayMinutes": 195
+        }
+      },
+      {
+        "train": {
+          "number": "02563",
+          "name": "New Delhi Special Fare Clone Special",
+          "type": "Train on Demand",
+          "source": "BJU",
+          "destination": "NDLS",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 130,
+          "arrival": "22:00",
+          "departure": "22:10",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 742,
+          "isHalt": true,
+          "platform": "7"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-19T01:04:00+05:30",
+          "expectedDepartureTime": "2026-12-19T01:14:00+05:30",
+          "delayMinutes": 184
+        }
+      },
+      {
+        "train": {
+          "number": "15658",
+          "name": "Brahmaputra Mail",
+          "type": "Mail/Express",
+          "source": "KYQ",
+          "destination": "DLI",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 299,
+          "arrival": "21:30",
+          "departure": "21:35",
+          "day": 2,
+          "departureDay": 2,
+          "distance": 1598.5,
+          "isHalt": true,
+          "platform": "1"
+        },
+        "live": {
+          "type": "upcoming",
+          "startDate": "2026-12-17",
+          "expectedArrivalTime": "2026-12-19T03:35:00+05:30",
+          "expectedDepartureTime": "2026-12-19T03:40:00+05:30",
+          "delayMinutes": 365
+        }
+      },
+      {
+        "train": {
+          "number": "15706",
+          "name": "Delhi - Katihar Humsafar Express",
+          "type": "Humsafar Express",
+          "source": "DLI",
+          "destination": "KIR",
+          "runDays": [
+            "tue",
+            "fri"
+          ]
+        },
+        "stop": {
+          "sequence": 64,
+          "arrival": "21:35",
+          "departure": "21:40",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 436,
+          "isHalt": true,
+          "platform": "9"
+        },
+        "live": {
+          "type": "not-started",
+          "startDate": "2026-12-18",
+          "expectedArrivalTime": "2026-12-19T03:35:00+05:30",
+          "expectedDepartureTime": "2026-12-19T03:40:00+05:30",
+          "delayMinutes": 360
+        }
+      },
+      {
+        "train": {
+          "number": "14124",
+          "name": "Maa Belha Devi Dham Pratapgarh Jn. CKTD MBDP EXP",
+          "type": "Mail/Express",
+          "source": "CKTD",
+          "destination": "MBDP",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 26,
+          "arrival": "17:50",
+          "departure": "18:00",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 212.9,
+          "isHalt": true,
+          "platform": "2"
+        },
+        "live": {
+          "type": "departed",
+          "startDate": "2026-12-18",
+          "departedAt": "2026-12-18T18:15:00+05:30",
+          "expectedArrivalTime": "2026-12-18T18:07:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:17:00+05:30",
+          "delayMinutes": 15
+        }
+      },
+      {
+        "train": {
+          "number": "64629",
+          "name": "Kanpur Central - Phaphund MEMU",
+          "type": "MEMU",
+          "source": "CNB",
+          "destination": "PHD",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "stop": {
+          "sequence": 1,
+          "arrival": null,
+          "departure": "18:10",
+          "day": 1,
+          "departureDay": 1,
+          "distance": 0,
+          "isHalt": true,
+          "platform": "10"
+        },
+        "live": {
+          "type": "departed",
+          "startDate": "2026-12-18",
+          "departedAt": "2026-12-18T18:14:00+05:30",
+          "expectedDepartureTime": "2026-12-18T18:14:00+05:30",
+          "delayMinutes": 4
+        }
+      }
+    ],
+    "count": 51
+  },
+  "meta": {
+    "timestamp": "2026-12-18T18:21:44+05:30",
+    "traceId": "7fd50dd4-17b7-4609-ae9c-051a54265910",
+    "source": "hybrid",
+    "executionTime": 34
+  }
+}

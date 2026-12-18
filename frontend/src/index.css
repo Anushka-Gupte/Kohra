@@ -11,13 +11,153 @@
     background-image: radial-gradient(
       circle at 50% -10%,
       rgba(186, 230, 253, 0.45) 0%,
-      rgba(244, 247, 251, 0.9) 42%,
+      rgba(244, 247, 251, 0.92) 44%,
       #f4f7fb 100%
     );
     background-attachment: fixed;
   }
 }
 
+.font-hindi {
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+}
+
 .frost-card {
   @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-card backdrop-blur-sm;
+}
+
+/* --- Living Winter Fog Sky Keyframes --- */
+@keyframes kohraDriftSlow {
+  0% {
+    transform: translateX(-6%) translateY(0px);
+  }
+  50% {
+    transform: translateX(6%) translateY(-4px);
+  }
+  100% {
+    transform: translateX(-6%) translateY(0px);
+  }
+}
+
+@keyframes kohraDriftReverse {
+  0% {
+    transform: translateX(7%) translateY(0px);
+  }
+  50% {
+    transform: translateX(-7%) translateY(5px);
+  }
+  100% {
+    transform: translateX(7%) translateY(0px);
+  }
+}
+
+@keyframes frostFloat {
+  0% {
+    transform: translateY(-10px) translateX(0px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(115px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes fogHaloPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes trainDelayedGlide {
+  0% {
+    transform: translateX(0px);
+  }
+  28% {
+    transform: translateX(135px);
+  }
+  68% {
+    transform: translateX(215px);
+  }
+  92% {
+    transform: translateX(355px);
+  }
+  100% {
+    transform: translateX(355px);
+  }
+}
+
+@keyframes trainBackupGlide {
+  0% {
+    transform: translateX(0px);
+  }
+  78% {
+    transform: translateX(355px);
+  }
+  100% {
+    transform: translateX(355px);
+  }
+}
+
+@keyframes headlightPulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-kohra-slow {
+  animation: kohraDriftSlow 18s ease-in-out infinite;
+}
+
+.animate-kohra-reverse {
+  animation: kohraDriftReverse 24s ease-in-out infinite;
+}
+
+.animate-frost-mote {
+  animation: frostFloat 8s linear infinite;
+}
+
+.animate-fog-halo {
+  animation: fogHaloPulse 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-train-delayed {
+  animation: trainDelayedGlide 6.8s cubic-bezier(0.35, 0.1, 0.25, 1) infinite;
+}
+
+.animate-train-backup {
+  animation: trainBackupGlide 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-headlight {
+  animation: headlightPulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kohra-slow,
+  .animate-kohra-reverse,
+  .animate-frost-mote,
+  .animate-fog-halo,
+  .animate-train-delayed,
+  .animate-train-backup,
+  .animate-headlight {
+    animation: none;
+  }
 }

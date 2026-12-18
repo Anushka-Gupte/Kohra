@@ -22,7 +22,7 @@ class TestConfigAndHealth(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             settings = Settings.from_env()
         self.assertEqual(settings.aws_region, "ap-south-1")
-        self.assertEqual(settings.data_mode, "SIMULATED")
+        self.assertEqual(settings.data_mode, "LIVE")
         self.assertEqual(settings.railradar_monthly_soft_cap, 425)
         self.assertEqual(settings.railradar_monthly_hard_cap, 500)
         self.assertEqual(settings.railradar_max_req_per_min, 20)
