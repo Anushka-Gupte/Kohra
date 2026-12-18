@@ -14,6 +14,11 @@ Parameters:
     Default: SIMULATED
     AllowedValues: [SIMULATED, LIVE]
     Description: SIMULATED uses 0 RailRadar calls; LIVE enables quota-guarded calls.
+  RailRadarApiKey:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: RailRadar API key (kept hidden; leave blank for SIMULATED mode).
   RailRadarMonthlySoftCap:
     Type: Number
     Default: 425
@@ -26,34 +31,339 @@ Parameters:
 Globals:
   Function:
     Runtime: python3.13
-    Timeout: 20
+    Timeout: 25
     MemorySize: 256
     Architectures:
       - x86_64
+    Layers:
+      - !Ref KohraDataLayer
     Environment:
       Variables:
         ENV_NAME: !Ref EnvironmentName
         DATA_MODE: !Ref DataMode
+        KOHRA_DATA_DIR: /opt
+        RAILRADAR_API_KEY: !Ref RailRadarApiKey
         RAILRADAR_MONTHLY_SOFT_CAP: !Ref RailRadarMonthlySoftCap
+        RAILRADAR_MONTHLY_HARD_CAP: '500'
         RAILRADAR_MAX_REQ_PER_MIN: !Ref RailRadarMaxReqPerMin
+        OPEN_METEO_CACHE_TTL_HOURS: '3'
+        TRAIN_SNAPSHOTS_TABLE: !Ref TrainStatusSnapshotsTable
+        CORRIDOR_FOG_TABLE: !Ref CorridorFogStateTable
+        WATCHED_JOURNEYS_TABLE: !Ref WatchedJourneysTable
+        ALERTS_TOPIC_ARN: !Ref KohraAlertsTopic
 
 Resources:
-  # Phase 3 will add:
-  # - KohraHttpApi (AWS::Serverless::HttpApi)
-  # - TrainStatusSnapshotsTable, CorridorFogStateTable, WatchedJourneysTable (DynamoDB On-Demand + TTL)
-  # - KohraArtifactsBucket (S3 for static datasets & ML model artifact)
-  # - KohraAlertsTopic (SNS)
-  # - WeatherIngestorFn (EventBridge 3-hour schedule -> Open-Meteo)
-  # - JourneyAnalyzerFn, WatchlistFn, JourneyWatcherFn (EventBridge Scheduler + SNS)
+  # ---------------------------------------------------------------------------
+  # HTTP API Gateway (with CORS for localhost & AWS Amplify)
+  # ---------------------------------------------------------------------------
+  KohraHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref EnvironmentName
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowMethods:
+          - GET
+          - POST
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  # ---------------------------------------------------------------------------
+  # Shared Static Dataset & Pure-JSON ML Model Layer (~205 KB -> /opt)
+  # ---------------------------------------------------------------------------
+  KohraDataLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub kohra-data-model-${EnvironmentName}
+      Description: Curated North India fog corridor datasets and exported JSON GBDT model.
+      ContentUri: ../data
+      CompatibleRuntimes:
+        - python3.13
+      RetentionPolicy: Delete
+
+  # ---------------------------------------------------------------------------
+  # Storage: 3 On-Demand DynamoDB Tables (TTL enabled) + S3 Artifacts Bucket
+  # ---------------------------------------------------------------------------
+  TrainStatusSnapshotsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub kohra-train-snapshots-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  CorridorFogStateTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub kohra-corridor-fog-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  WatchedJourneysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub kohra-watched-journeys-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  KohraArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # ---------------------------------------------------------------------------
+  # Notifications: Amazon SNS Topic (Email alerts with per-recipient FilterPolicy)
+  # ---------------------------------------------------------------------------
+  KohraAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub kohra-alerts-${EnvironmentName}
+      DisplayName: Fog Mode Alerts
+
+  # ---------------------------------------------------------------------------
+  # Lambda Functions
+  # ---------------------------------------------------------------------------
   HealthCheckFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub kohra-health-${EnvironmentName}
       CodeUri: src/
-      Handler: common.health.lambda_handler
-      Description: Starter Phase 0 health-check Lambda verifying SAM deployment wiring.
+      Handler: handlers.api_handlers.health_handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+      Events:
+        HealthApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/health
+            Method: GET
+
+  CatalogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-catalog-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.catalog_handler
+      Events:
+        CatalogApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/catalog
+            Method: GET
+
+  CorridorStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-corridors-status-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.corridors_status_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+      Events:
+        CorridorsStatusApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/corridors/status
+            Method: GET
+
+  JourneyAnalyzerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-journey-analyzer-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.analyze_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+      Events:
+        AnalyzeApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/analyze
+            Method: POST
+
+  JourneyWatcherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-journey-watcher-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.watcher_handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WatchedJourneysTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt KohraAlertsTopic.TopicName
+      Events:
+        DemoTriggerCheckApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/demo/trigger-check
+            Method: POST
+
+  EventBridgeSchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeJourneyWatcherPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt JourneyWatcherFunction.Arn
+
+  WatchlistFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-watchlist-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.watchlist_handler
+      Environment:
+        Variables:
+          WATCHER_FUNCTION_ARN: !GetAtt JourneyWatcherFunction.Arn
+          SCHEDULER_ROLE_ARN: !GetAtt EventBridgeSchedulerRole.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WatchedJourneysTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Subscribe
+                - sns:ListSubscriptionsByTopic
+              Resource: !Ref KohraAlertsTopic
+            - Effect: Allow
+              Action:
+                - scheduler:CreateSchedule
+                - scheduler:DeleteSchedule
+                - scheduler:GetSchedule
+              Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/kohra-*
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt EventBridgeSchedulerRole.Arn
+      Events:
+        WatchCreateApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/watch
+            Method: POST
+        WatchListApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/watch
+            Method: GET
+        WatchDeleteApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/watch/{journey_id}
+            Method: DELETE
+
+  WeatherIngestorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-weather-ingestor-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.weather_ingestor_handler.lambda_handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+      Events:
+        OpenMeteoEvery3Hours:
+          Type: Schedule
+          Properties:
+            Name: !Sub kohra-openmeteo-3h-${EnvironmentName}
+            Description: Refresh Open-Meteo 48h fog forecasts for 20 North India stations (~160 req/day).
+            Schedule: rate(3 hours)
+            Enabled: true
+        ManualRefreshApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/admin/refresh-weather
+            Method: POST
 
 Outputs:
-  HealthCheckFunctionName:
-    Description: Starter health-check Lambda name
-    Value: !Ref HealthCheckFunction
+  ApiBaseUrl:
+    Description: Live HTTPS API Gateway endpoint for Fog Mode (Kohra)
+    Value: !Sub https://${KohraHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}
+  AlertsTopicArn:
+    Description: Amazon SNS Topic ARN for Fog Mode email alerts
+    Value: !Ref KohraAlertsTopic
+  ArtifactsBucketName:
+    Description: S3 Bucket for datasets and calibration backups
+    Value: !Ref KohraArtifactsBucket
+  WatchedJourneysTableName:
+    Description: DynamoDB table storing watched journeys
+    Value: !Ref WatchedJourneysTable
