@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Fog Mode (Kohra) — Serverless North India Winter Train Delay Predictor
+  and Missed-Connection Early Warning System (ap-south-1).
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+  DataMode:
+    Type: String
+    Default: SIMULATED
+    AllowedValues: [SIMULATED, LIVE]
+    Description: SIMULATED uses 0 RailRadar calls; LIVE enables quota-guarded calls.
+  RailRadarMonthlySoftCap:
+    Type: Number
+    Default: 85
+    Description: Soft monthly cap reserving 15 of 100 calls for final demo video.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 20
+    MemorySize: 256
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        ENV_NAME: !Ref EnvironmentName
+        DATA_MODE: !Ref DataMode
+        RAILRADAR_MONTHLY_SOFT_CAP: !Ref RailRadarMonthlySoftCap
+
+Resources:
+  # Phase 3 will add:
+  # - KohraHttpApi (AWS::Serverless::HttpApi)
+  # - TrainStatusSnapshotsTable, CorridorFogStateTable, WatchedJourneysTable (DynamoDB On-Demand + TTL)
+  # - KohraArtifactsBucket (S3 for static datasets & ML model artifact)
+  # - KohraAlertsTopic (SNS)
+  # - WeatherIngestorFn (EventBridge 3-hour schedule -> Open-Meteo)
+  # - JourneyAnalyzerFn, WatchlistFn, JourneyWatcherFn (EventBridge Scheduler + SNS)
+  HealthCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-health-${EnvironmentName}
+      CodeUri: src/
+      Handler: common.health.lambda_handler
+      Description: Starter Phase 0 health-check Lambda verifying SAM deployment wiring.
+
+Outputs:
+  HealthCheckFunctionName:
+    Description: Starter health-check Lambda name
+    Value: !Ref HealthCheckFunction
