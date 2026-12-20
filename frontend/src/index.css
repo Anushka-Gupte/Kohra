@@ -16,6 +16,14 @@
   font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
 }
 
+.kohra-voice-reading {
+  outline: 2px solid rgba(2, 132, 199, 0.72);
+  outline-offset: 3px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
+  transition: outline-color 180ms ease, box-shadow 180ms ease;
+}
+
 .frost-card {
   @apply rounded-2xl border border-[#4A749C]/30 bg-white/85 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.18),0_2px_10px_-3px_rgba(14,116,144,0.1)] ring-1 ring-inset ring-white/80 backdrop-blur-md;
 }
