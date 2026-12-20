@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchTravelAdviceApi } from '../api/client';
+import { useLanguage, type Language } from '../i18n/LanguageContext';
 import type { AdvisorResponse, AdvisorTip, JourneyAnalysisReport, Station } from '../types';
 import { formatClockTime, formatDuration, stationName } from '../utils/format';
 import ElectricBorder from './ElectricBorder';
@@ -36,8 +37,11 @@ function tipIcon(category: AdvisorTip['category']) {
   }
 }
 
-const OFF_TOPIC_REFUSAL =
+const OFF_TOPIC_REFUSAL_EN =
   'I can only help with questions about your train journey, winter fog delays, transfers, and backup options. Try asking when to leave home, where fog is heaviest, or whether to switch trains.';
+
+const OFF_TOPIC_REFUSAL_HI =
+  'मैं केवल आपकी ट्रेन यात्रा, सर्दी के कोहरे की देरी, आगे के कनेक्शन और बैकअप विकल्पों से जुड़े सवालों में मदद कर सकता हूँ। पूछें कि घर से कब निकलें, कोहरा कहाँ घना है, या कौन-सी बैकअप ट्रेन बेहतर है।';
 
 const TRAVEL_KEYWORDS = [
   'train', 'fog', 'kohra', 'delay', 'late', 'time', 'timing', 'leave', 'home',
@@ -50,6 +54,11 @@ const TRAVEL_KEYWORDS = [
   'luggage', 'bag', 'food', 'snack', 'water', 'kids', 'family', 'elderly',
   'overnight', 'morning', 'night', 'route', 'trip', 'journey', 'travel',
   'schedule', 'reschedule', 'express', 'rajdhani', 'vande', 'shatabdi',
+  // Common Hindi / Hinglish travel keywords
+  'ट्रेन', 'कोहरा', 'कोहरे', 'लेट', 'देरी', 'स्टेशन', 'घर', 'निकल', 'पहुंच', 'पहुँच',
+  'कनेक्शन', 'फ़्लाइट', 'फ्लाइट', 'एयरपोर्ट', 'बस', 'कैब', 'टैक्सी', 'बैकअप',
+  'बदल', 'सामान', 'ठंड', 'सर्दी', 'मौसम', 'यात्रा', 'सफर', 'प्लेटफ़ॉर्म', 'वेटिंग',
+  'kab', 'nikle', 'nikalna', 'sardi', 'thand', 'samay', 'chhoot', 'choot', 'badlu', 'badalna',
 ];
 
 function isTravelRelatedQuestion(question: string, extraTerms: string[]): boolean {
@@ -62,28 +71,130 @@ function isTravelRelatedQuestion(question: string, extraTerms: string[]): boolea
   });
 }
 
-/** Client-side safety net if /api/advise hasn't been deployed to the connected API stage yet. */
 function buildLocalFallbackAdvice(
   report: JourneyAnalysisReport,
   stationsByCode: Record<string, Station>,
+  lang: Language,
   question?: string
 ): AdvisorResponse {
+  const isHi = lang === 'hi';
   const { prediction, connection_risk: risk, alternatives } = report;
-  const boardCity = stationName(prediction.boarding_station, stationsByCode);
-  const alightCity = stationName(prediction.alighting_station, stationsByCode);
+  const boardCity = stationName(prediction.boarding_station, stationsByCode, lang);
+  const alightCity = stationName(prediction.alighting_station, stationsByCode, lang);
   const worstStop =
     prediction.stop_fog_trace.length > 0
       ? prediction.stop_fog_trace.reduce((min, cur) =>
           cur.visibility_m < min.visibility_m ? cur : min
         )
       : null;
-  const worstCity = worstStop ? stationName(worstStop.station, stationsByCode) : alightCity;
+  const worstCity = worstStop ? stationName(worstStop.station, stationsByCode, lang) : alightCity;
   const minVis = Math.round(prediction.min_route_visibility_m);
   const topAlt = alternatives[0];
-  const predArr = formatClockTime(prediction.predicted_arrival_p50_iso);
-  const connDep = formatClockTime(risk.connection_departure_iso);
-  const schedDep = formatClockTime(prediction.scheduled_departure_iso);
+  const predArr = formatClockTime(prediction.predicted_arrival_p50_iso, lang);
+  const connDep = formatClockTime(risk.connection_departure_iso, lang);
+  const schedDep = formatClockTime(prediction.scheduled_departure_iso, lang);
+  const delayStr = formatDuration(prediction.total_p50_min, lang);
 
+  if (isHi) {
+    const headline =
+      risk.risk_level === 'CRITICAL'
+        ? `${boardCity} से निकलने से पहले ${alightCity} पर ${connDep} वाला कनेक्शन सुरक्षित करें`
+        : risk.risk_level === 'AT_RISK'
+          ? `${alightCity} पर ट्रांसफ़र समय कम है — बैकअप विकल्प तैयार रखें`
+          : `आपकी ${boardCity} से ${alightCity} यात्रा अभी आरामदायक लग रही है`;
+
+    const tipTiming: AdvisorTip =
+      prediction.origin_spillover_min >= 45
+        ? {
+            category: 'timing',
+            title: `${boardCity} स्टेशन के लिए अभी घर पर रुकें`,
+            body: `${prediction.train_number} के आने वाले डिब्बे लगभग ${formatDuration(prediction.origin_spillover_min, 'hi')} लेट हैं। कैब बुक करने से पहले अलर्ट ज़रूर देख लें।`,
+          }
+        : {
+            category: 'timing',
+            title:
+              prediction.total_p50_min >= 45
+                ? `लगभग ${delayStr} देरी के हिसाब से योजना बनाएँ`
+                : `तय समय पर ${boardCity} स्टेशन पहुँचें`,
+            body: `${alightCity} पर आगमन लगभग ${predArr} के आसपास संभावित है (प्रस्थान ${schedDep})। परिवार या ड्राइवर को पहले से बता दें।`,
+          };
+
+    const tipTransfer: AdvisorTip =
+      topAlt && risk.risk_level !== 'SAFE'
+        ? {
+            category: 'backup',
+            title: 'सुरक्षित बैकअप ट्रेन उपलब्ध है',
+            body: `${topAlt.title} सबसे बेहतर विकल्प है${topAlt.new_miss_probability_pct !== null ? `, जिससे कनेक्शन छूटने का जोखिम घटकर ${topAlt.new_miss_probability_pct}% रह जाता है` : ''}।`,
+          }
+        : risk.connection_mode === 'FLIGHT'
+          ? {
+              category: 'transfer',
+              title: `${alightCity} से एयरपोर्ट जाने की सलाह`,
+              body:
+                prediction.alighting_station === 'NDLS'
+                  ? 'नई दिल्ली (अजमेरी गेट साइड) से एयरपोर्ट एक्सप्रेस मेट्रो लें — लगभग 22 मिनट में बिना कोहरे के टर्मिनल 3 पहुँच जाएँगे।'
+                  : `${alightCity} उतरने और ${connDep} की फ़्लाइट के बीच कम से कम 2 घंटे का समय रखें ताकि सुबह के कोहरे में देरी न हो।`,
+            }
+          : {
+              category: 'transfer',
+              title: `${alightCity} पर आसान ट्रांसफ़र`,
+              body: `${alightCity} पहुँचने से पहले ही ${risk.connection_label} (${connDep}) का प्लेटफ़ॉर्म नंबर देख लें ताकि सामान के साथ आसानी हो।`,
+            };
+
+    const tipComfort: AdvisorTip = {
+      category: 'comfort',
+      title: minVis <= 250 ? `${worstCity} के पास घने कोहरे की तैयारी` : `${alightCity} स्टेशन के लिए सर्दी की सलाह`,
+      body:
+        minVis <= 250
+          ? `${worstCity} के आसपास दृश्यता ~${minVis} मीटर तक गिर सकती है। पावर बैंक, गर्म शॉल/जैकेट और हल्का नाश्ता साथ रखें।`
+          : `अभी ${worstCity} के पास दृश्यता ~${minVis} मीटर है। रात 2 बजे के बाद उत्तर भारत में कोहरा अचानक घना हो सकता है, इसलिए ईमेल अलर्ट चालू रखें।`,
+    };
+
+    const suggested = [
+      risk.risk_level !== 'SAFE' && topAlt
+        ? 'क्या मुझे अभी बैकअप ट्रेन ले लेनी चाहिए?'
+        : `मुझे ${boardCity} स्टेशन के लिए घर से कब निकलना चाहिए?`,
+      risk.connection_mode === 'FLIGHT'
+        ? `${alightCity} से एयरपोर्ट कैसे जाऊँ?`
+        : `क्या सामान के साथ ${alightCity} पर ट्रांसफ़र सुरक्षित है?`,
+      `${alightCity} से पहले कोहरा सबसे ज़्यादा कहाँ है?`,
+    ];
+
+    let answer: string | null = null;
+    if (question && question.trim()) {
+      const q = question.toLowerCase();
+      const routeTerms = [
+        prediction.train_number,
+        prediction.train_name,
+        prediction.boarding_station,
+        prediction.alighting_station,
+        boardCity,
+        alightCity,
+        worstCity,
+      ];
+      if (!isTravelRelatedQuestion(q, routeTerms)) {
+        answer = OFF_TOPIC_REFUSAL_HI;
+      } else if (q.includes('बैकअप') || q.includes('बदल') || q.includes('backup') || q.includes('switch')) {
+        answer = topAlt
+          ? `जी हाँ — ${topAlt.title} चुनना सबसे सुरक्षित रहेगा। इससे ${alightCity} पर ${connDep} वाला कनेक्शन छूटने का जोखिम ${risk.miss_probability_pct}% से घटकर ${topAlt.new_miss_probability_pct ?? 10}% हो जाएगा।`
+          : `अभी आपकी मौजूदा ट्रेन ${connDep} वाले कनेक्शन के लिए सुरक्षित लग रही है, ट्रेन बदलने की ज़रूरत नहीं है।`;
+      } else if (q.includes('कोहरा') || q.includes('कोहरे') || q.includes('कहाँ') || q.includes('fog') || q.includes('where')) {
+        answer = `${worstCity} के आसपास दृश्यता सबसे कम (~${minVis} मीटर) रहने का अनुमान है। कुल संभावित देरी ~${delayStr} है और ${alightCity} आगमन लगभग ${predArr} के आसपास होगा।`;
+      } else {
+        answer = `ट्रेन ${prediction.train_number} के ${alightCity} पहुँचने का अनुमान लगभग ${predArr} (~${delayStr} देरी) है, और आपका आगे का कनेक्शन ${connDep} पर है (${risk.miss_probability_pct}% छूटने का जोखिम)।`;
+      }
+    }
+
+    return {
+      headline,
+      tips: [tipTiming, tipTransfer, tipComfort],
+      answer,
+      suggested_questions: suggested,
+      advisor_engine: 'client_fallback',
+    };
+  }
+
+  // English fallback
   const headline =
     risk.risk_level === 'CRITICAL'
       ? `Protect your ${connDep} connection at ${alightCity} before leaving ${boardCity}`
@@ -102,7 +213,7 @@ function buildLocalFallbackAdvice(
           category: 'timing',
           title:
             prediction.total_p50_min >= 45
-              ? `Expect ~${formatDuration(prediction.total_p50_min)} arrival shift`
+              ? `Expect ~${delayStr} arrival shift`
               : `Head to ${boardCity} as planned`,
           body: `Expected arrival at ${alightCity} is around ${predArr} (departure from ${boardCity} at ${schedDep}). Let family or your pickup know ahead of time.`,
         };
@@ -161,15 +272,15 @@ function buildLocalFallbackAdvice(
       worstCity,
     ];
     if (!isTravelRelatedQuestion(q, routeTerms)) {
-      answer = OFF_TOPIC_REFUSAL;
+      answer = OFF_TOPIC_REFUSAL_EN;
     } else if (q.includes('backup') || q.includes('switch')) {
       answer = topAlt
         ? `Yes — ${topAlt.title} is your strongest option to protect your ${connDep} connection at ${alightCity} (cutting miss risk from ${risk.miss_probability_pct}%${topAlt.new_miss_probability_pct !== null ? ` down to ${topAlt.new_miss_probability_pct}%` : ''}).`
         : `Your current train looks comfortable for the ${connDep} connection at ${alightCity}, so no swap is needed right now.`;
     } else if (q.includes('fog') || q.includes('where') || q.includes('visibility')) {
-      answer = `Visibility is lowest near ${worstCity} (~${minVis}m), with expected total fog delay around ~${formatDuration(prediction.total_p50_min)} arriving into ${alightCity} near ${predArr}.`;
+      answer = `Visibility is lowest near ${worstCity} (~${minVis}m), with expected total fog delay around ~${delayStr} arriving into ${alightCity} near ${predArr}.`;
     } else {
-      answer = `For ${prediction.train_number} ${prediction.train_name}, arrival into ${alightCity} is expected around ${predArr} (~${formatDuration(prediction.total_p50_min)} delay) against your ${connDep} onward departure (${risk.miss_probability_pct}% miss risk).`;
+      answer = `For ${prediction.train_number} ${prediction.train_name}, arrival into ${alightCity} is expected around ${predArr} (~${delayStr} delay) against your ${connDep} onward departure (${risk.miss_probability_pct}% miss risk).`;
     }
   }
 
@@ -183,9 +294,11 @@ function buildLocalFallbackAdvice(
 }
 
 export function WinterComfortTips({ report, stationsByCode }: Props) {
+  const { lang, t } = useLanguage();
+
   const localFallback = useMemo(
-    () => buildLocalFallbackAdvice(report, stationsByCode),
-    [report, stationsByCode]
+    () => buildLocalFallbackAdvice(report, stationsByCode, lang),
+    [report, stationsByCode, lang]
   );
 
   const [advice, setAdvice] = useState<AdvisorResponse>(localFallback);
@@ -198,13 +311,13 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
 
   const stationNames = useMemo(() => {
     const out: Record<string, string> = {};
-    for (const [code, st] of Object.entries(stationsByCode)) {
-      out[code] = st.name;
+    for (const code of Object.keys(stationsByCode)) {
+      out[code] = stationName(code, stationsByCode, lang);
     }
     return out;
-  }, [stationsByCode]);
+  }, [stationsByCode, lang]);
 
-  // Automatically fetch live Phase 5 advisor guidance (gracefully keeps 3 tailored cards if endpoint is unavailable)
+  // Refetch advice cleanly whenever the journey OR language toggles
   useEffect(() => {
     let active = true;
     setAdvice(localFallback);
@@ -214,7 +327,7 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
     setLastAsked(null);
     setQuestion('');
 
-    fetchTravelAdviceApi(report, stationNames)
+    fetchTravelAdviceApi(report, stationNames, undefined, lang)
       .then((res) => {
         if (active && res.tips?.length) setAdvice(res);
       })
@@ -228,7 +341,7 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
     return () => {
       active = false;
     };
-  }, [report, stationNames, localFallback]);
+  }, [report, stationNames, localFallback, lang]);
 
   const askQuestion = useCallback(
     async (rawQuestion: string) => {
@@ -238,19 +351,19 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
       setAskError(null);
       setLastAsked(cleaned);
       try {
-        const res = await fetchTravelAdviceApi(report, stationNames, cleaned);
+        const res = await fetchTravelAdviceApi(report, stationNames, cleaned, lang);
         if (res.tips?.length) setAdvice(res);
         setAnswerText(res.answer);
         setQuestion('');
       } catch {
-        const fb = buildLocalFallbackAdvice(report, stationsByCode, cleaned);
+        const fb = buildLocalFallbackAdvice(report, stationsByCode, lang, cleaned);
         setAnswerText(fb.answer);
         setQuestion('');
       } finally {
         setAsking(false);
       }
     },
-    [asking, report, stationNames, stationsByCode]
+    [asking, report, stationNames, stationsByCode, lang]
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -267,13 +380,19 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-sky-600" />
-            <h3 className="text-base font-bold text-slate-900">Your winter travel guide</h3>
+            <h3 className="text-base font-bold text-slate-900">
+              {t('Your winter travel guide', 'आपकी सर्दी की यात्रा गाइड')}
+            </h3>
             {loadingInitial && (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-500" aria-label="Updating guide" />
             )}
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
-            {advice.headline || 'Practical station, timing, and fog guidance tailored to your route'}
+            {advice.headline ||
+              t(
+                'Practical station, timing, and fog guidance tailored to your route',
+                'आपके रूट के अनुसार स्टेशन, समय और कोहरे के लिए उपयोगी सुझाव'
+              )}
           </p>
         </div>
       </div>
@@ -319,7 +438,7 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
         <div className="rounded-2xl bg-gradient-to-br from-[#F7FBFF]/96 via-white/95 to-[#EDF6FE]/95 p-4 ring-1 ring-sky-200/45">
           <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#0C4A6E]">
             <MessageCircleQuestion className="h-4 w-4 text-sky-600" />
-            Ask a quick question about this trip
+            {t('Ask a quick question about this trip', 'इस यात्रा के बारे में कोई सवाल पूछें')}
           </div>
 
           {/* One-tap tailored question chips */}
@@ -345,7 +464,10 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
               maxLength={280}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="e.g. Should I leave for the station now, or wait at home?"
+              placeholder={t(
+                'e.g. Should I leave for the station now, or wait at home?',
+                'जैसे: क्या मुझे अभी स्टेशन निकलना चाहिए या घर पर रुकना चाहिए?'
+              )}
               className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
             />
             <StarBorder
@@ -368,12 +490,12 @@ export function WinterComfortTips({ report, stationsByCode }: Props) {
               {asking ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Checking...
+                  {t('Checking...', 'जांच रहे हैं...')}
                 </>
               ) : (
                 <>
                   <Send className="h-3.5 w-3.5" />
-                  Ask Kohra
+                  {t('Ask Kohra', 'कोहरा से पूछें')}
                 </>
               )}
             </StarBorder>

@@ -63,6 +63,7 @@ def _evaluate_and_notify(
             report=report,
             check_label=check_label,
             station_names=station_names,
+            language=str(journey.get("language") or "en"),
         )
 
     now_iso = datetime.now(IST).isoformat(timespec="seconds")

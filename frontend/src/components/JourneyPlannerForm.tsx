@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { lookupTrainApi } from '../api/client';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { AnalyzeRequest, ConnectionMode, Station, TrainSchedule } from '../types';
 import {
   addDaysIso,
@@ -35,6 +36,7 @@ export function JourneyPlannerForm({
   loading,
   onSubmit,
 }: Props) {
+  const { lang, t } = useLanguage();
   const [trainInput, setTrainInput] = useState('');
   const [lookingUp, setLookingUp] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -68,7 +70,6 @@ export function JourneyPlannerForm({
     const offset = Math.max(0, (aStop?.day ?? 1) - (bStop?.day ?? 1));
     setConnDate(addDaysIso(baseTravelDate, offset));
     if (aStop?.arr) {
-      // Suggest a reasonable default onward time (+2h after scheduled arrival)
       const [h, m] = aStop.arr.split(':').map(Number);
       if (!Number.isNaN(h) && !Number.isNaN(m)) {
         const totalMin = (h * 60 + m + 120) % (24 * 60);
@@ -88,7 +89,12 @@ export function JourneyPlannerForm({
     setLookupError(null);
 
     if (cleaned.length !== 5) {
-      setLookupError('Please enter a valid 5-digit Indian Railways train number (for example, 12418 or 12302).');
+      setLookupError(
+        t(
+          'Please enter a valid 5-digit Indian Railways train number (for example, 12418 or 12302).',
+          'कृपया 5 अंकों का सही भारतीय रेल ट्रेन नंबर दर्ज करें (जैसे 12418 या 12302)।'
+        )
+      );
       return;
     }
 
@@ -105,7 +111,12 @@ export function JourneyPlannerForm({
     } catch (err) {
       setLoadedTrain(null);
       setLookupError(
-        err instanceof Error ? err.message : 'Could not find that train number. Please try another.'
+        err instanceof Error
+          ? err.message
+          : t(
+              'Could not find that train number. Please try another.',
+              'यह ट्रेन नंबर नहीं मिला। कृपया कोई दूसरा नंबर जांचें।'
+            )
       );
     } finally {
       setLookingUp(false);
@@ -115,17 +126,22 @@ export function JourneyPlannerForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!loadedTrain || !boarding || !alighting) {
-      setLookupError('Please enter your 5-digit train number and click "Find Train" first.');
+      setLookupError(
+        t(
+          'Please enter your 5-digit train number and click "Find Train" first.',
+          'कृपया पहले 5 अंकों का ट्रेन नंबर डालकर "ट्रेन खोजें" पर क्लिक करें।'
+        )
+      );
       return;
     }
 
-    const arrivalCity = stationName(alighting, stationsByCode);
+    const arrivalCity = stationName(alighting, stationsByCode, lang);
     const defaultLabel =
       connMode === 'FLIGHT'
-        ? `Flight from ${arrivalCity}`
+        ? t(`Flight from ${arrivalCity}`, `${arrivalCity} से फ़्लाइट`)
         : connMode === 'BUS'
-          ? `Bus from ${arrivalCity}`
-          : `Onward Train from ${arrivalCity}`;
+          ? t(`Bus from ${arrivalCity}`, `${arrivalCity} से बस`)
+          : t(`Onward Train from ${arrivalCity}`, `${arrivalCity} से अगली ट्रेन`);
 
     onSubmit({
       train_number: loadedTrain.number,
@@ -146,27 +162,27 @@ export function JourneyPlannerForm({
   };
 
   const arrivalCityLabel = alighting
-    ? stationName(alighting, stationsByCode)
-    : 'your arrival station';
+    ? stationName(alighting, stationsByCode, lang)
+    : t('your arrival station', 'आपके उतरने के स्टेशन');
 
   const scheduledDepartureDisplay = useMemo(() => {
     if (!loadedTrain || !boarding) return null;
     const bStop = loadedTrain.stops.find((s) => s.station === boarding);
-    const t = bStop?.dep || bStop?.arr;
-    if (!t) return null;
-    return formatFriendlyDateTime(`${travelDate}T${t}`);
-  }, [loadedTrain, boarding, travelDate]);
+    const tStr = bStop?.dep || bStop?.arr;
+    if (!tStr) return null;
+    return formatFriendlyDateTime(`${travelDate}T${tStr}`, lang);
+  }, [loadedTrain, boarding, travelDate, lang]);
 
   const scheduledArrivalDisplay = useMemo(() => {
     if (!loadedTrain || !boarding || !alighting) return null;
     const bStop = loadedTrain.stops.find((s) => s.station === boarding);
     const aStop = loadedTrain.stops.find((s) => s.station === alighting);
-    const t = aStop?.arr || aStop?.dep;
-    if (!bStop || !aStop || !t) return null;
+    const tStr = aStop?.arr || aStop?.dep;
+    if (!bStop || !aStop || !tStr) return null;
     const dayDelta = Math.max(0, aStop.day - bStop.day);
     const arrivalDate = addDaysIso(travelDate, dayDelta);
-    return formatFriendlyDateTime(`${arrivalDate}T${t}`);
-  }, [loadedTrain, boarding, alighting, travelDate]);
+    return formatFriendlyDateTime(`${arrivalDate}T${tStr}`, lang);
+  }, [loadedTrain, boarding, alighting, travelDate, lang]);
 
   return (
     <ReflectiveCard
@@ -192,7 +208,9 @@ export function JourneyPlannerForm({
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
               1
             </span>
-            <h2 className="text-sm font-bold text-slate-900">Enter your Indian Railways train</h2>
+            <h2 className="text-sm font-bold text-slate-900">
+              {t('Enter your Indian Railways train', 'अपनी भारतीय रेल ट्रेन का नंबर दर्ज करें')}
+            </h2>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -214,7 +232,10 @@ export function JourneyPlannerForm({
                     void handleLookupTrain();
                   }
                 }}
-                placeholder="Enter any 5-digit train number (e.g. 12418, 12302, 12919)"
+                placeholder={t(
+                  'Enter any 5-digit train number (e.g. 12418, 12302, 12919)',
+                  'कोई भी 5 अंकों का ट्रेन नंबर लिखें (जैसे 12418, 12302, 12919)'
+                )}
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
             </div>
@@ -240,12 +261,12 @@ export function JourneyPlannerForm({
               {lookingUp ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Finding train...
+                  {t('Finding train...', 'ट्रेन खोज रहे हैं...')}
                 </>
               ) : (
                 <>
                   <TrainFront className="h-4 w-4" />
-                  Find Train
+                  {t('Find Train', 'ट्रेन खोजें')}
                 </>
               )}
             </StarBorder>
@@ -264,19 +285,19 @@ export function JourneyPlannerForm({
                     {loadedTrain.number} · {loadedTrain.name}
                   </span>
                   <span className="ml-2 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">
-                    {loadedTrain.stops.length} stops
+                    {loadedTrain.stops.length} {t('stops', 'स्टॉप')}
                   </span>
                 </div>
                 <span className="text-xs text-slate-500">
-                  {stationName(loadedTrain.origin, stationsByCode)} →{' '}
-                  {stationName(loadedTrain.destination, stationsByCode)}
+                  {stationName(loadedTrain.origin, stationsByCode, lang)} →{' '}
+                  {stationName(loadedTrain.destination, stationsByCode, lang)}
                 </span>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                    Boarding at
+                    {t('Boarding at', 'कहाँ से चढ़ेंगे')}
                   </label>
                   <select
                     value={boarding}
@@ -295,13 +316,13 @@ export function JourneyPlannerForm({
                   >
                     {loadedTrain.stops.slice(0, -1).map((st) => (
                       <option key={st.station} value={st.station}>
-                        {stationFullLabel(st.station, stationsByCode)}
+                        {stationFullLabel(st.station, stationsByCode, lang)}
                       </option>
                     ))}
                   </select>
                   {scheduledDepartureDisplay && (
                     <p className="mt-1.5 text-[11px] text-slate-500">
-                      Scheduled departure:{' '}
+                      {t('Scheduled departure:', 'प्रस्थान समय:')}{' '}
                       <strong className="text-slate-700">{scheduledDepartureDisplay}</strong>
                     </p>
                   )}
@@ -309,7 +330,7 @@ export function JourneyPlannerForm({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                    Getting off at
+                    {t('Getting off at', 'कहाँ उतरेंगे')}
                   </label>
                   <select
                     value={alighting}
@@ -322,12 +343,12 @@ export function JourneyPlannerForm({
                   >
                     {alightingOptions.map((st) => (
                       <option key={st.station} value={st.station}>
-                        {stationFullLabel(st.station, stationsByCode)}
+                        {stationFullLabel(st.station, stationsByCode, lang)}
                       </option>
                     ))}
                   </select>
                   <p className="mt-1.5 text-[11px] text-slate-500">
-                    Scheduled arrival:{' '}
+                    {t('Scheduled arrival:', 'निर्धारित आगमन:')}{' '}
                     <strong className="text-slate-700">
                       {scheduledArrivalDisplay || '--:--'}
                     </strong>
@@ -336,7 +357,7 @@ export function JourneyPlannerForm({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                    Boarding date
+                    {t('Boarding date', 'यात्रा की तारीख़')}
                   </label>
                   <WinterDatePicker
                     value={travelDate}
@@ -344,7 +365,7 @@ export function JourneyPlannerForm({
                       setTravelDate(d);
                       syncConnectionDateFromStops(loadedTrain, boarding, alighting, d);
                     }}
-                    ariaLabel="Boarding date"
+                    ariaLabel={t('Boarding date', 'यात्रा की तारीख़')}
                   />
                 </div>
               </div>
@@ -360,16 +381,19 @@ export function JourneyPlannerForm({
                 2
               </span>
               <h2 className="text-sm font-bold text-slate-900">
-                What are you catching at {arrivalCityLabel}?
+                {t(
+                  `What are you catching at ${arrivalCityLabel}?`,
+                  `${arrivalCityLabel} पर आगे क्या पकड़ना है?`
+                )}
               </h2>
             </div>
 
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/80 p-1 text-xs font-semibold">
               {(
                 [
-                  { id: 'TRAIN', label: 'Train', icon: TrainFront },
-                  { id: 'FLIGHT', label: 'Flight', icon: Plane },
-                  { id: 'BUS', label: 'Bus / Other', icon: Bus },
+                  { id: 'TRAIN', label: t('Train', 'ट्रेन'), icon: TrainFront },
+                  { id: 'FLIGHT', label: t('Flight', 'फ़्लाइट'), icon: Plane },
+                  { id: 'BUS', label: t('Bus / Other', 'बस / अन्य'), icon: Bus },
                 ] as const
               ).map(({ id, label, icon: Icon }) => {
                 const active = connMode === id;
@@ -378,7 +402,7 @@ export function JourneyPlannerForm({
                     key={id}
                     type="button"
                     theme={active ? 'dark' : 'light'}
-                    color={active ? '#BAE6FD' : '#0284C7'}
+                    color={active ? '#E0F2FE' : '#0284C7'}
                     trailColor={active ? '#38BDF8' : '#7DD3FC'}
                     backgroundColor={active ? '#2563EB' : '#FFFFFF'}
                     textColor={active ? '#FFFFFF' : '#475569'}
@@ -405,7 +429,7 @@ export function JourneyPlannerForm({
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
               <div className={connMode === 'TRAIN' ? 'sm:col-span-1' : 'sm:col-span-2'}>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                  Connection name
+                  {t('Connection name', 'आगे की ट्रेन / फ़्लाइट का नाम')}
                 </label>
                 <input
                   type="text"
@@ -413,10 +437,10 @@ export function JourneyPlannerForm({
                   onChange={(e) => setConnLabel(e.target.value)}
                   placeholder={
                     connMode === 'FLIGHT'
-                      ? 'e.g. IndiGo 6E-2041'
+                      ? t('e.g. IndiGo 6E-2041', 'जैसे IndiGo 6E-2041')
                       : connMode === 'BUS'
-                        ? 'e.g. Volvo Express Bus'
-                        : 'e.g. 15003 Chauri Chaura Exp'
+                        ? t('e.g. Volvo Express Bus', 'जैसे Volvo एक्सप्रेस बस')
+                        : t('e.g. 15003 Chauri Chaura Exp', 'जैसे 15003 चौरी चौरा एक्सप्रेस')
                   }
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 />
@@ -425,14 +449,14 @@ export function JourneyPlannerForm({
               {connMode === 'TRAIN' && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                    Final station code (optional)
+                    {t('Final station code (optional)', 'अंतिम स्टेशन कोड (वैकल्पिक)')}
                   </label>
                   <input
                     type="text"
                     maxLength={5}
                     value={connDestCode}
                     onChange={(e) => setConnDestCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. BSB, LKO, PNBE"
+                    placeholder={t('e.g. BSB, LKO, PNBE', 'जैसे BSB, LKO, PNBE')}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm uppercase text-slate-900 placeholder:normal-case placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
@@ -440,12 +464,12 @@ export function JourneyPlannerForm({
 
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600">
-                  Connection date
+                  {t('Connection date', 'कनेक्शन की तारीख़')}
                 </label>
                 <WinterDatePicker
                   value={connDate}
                   onChange={setConnDate}
-                  ariaLabel="Connection date"
+                  ariaLabel={t('Connection date', 'कनेक्शन की तारीख़')}
                 />
               </div>
             </div>
@@ -454,9 +478,9 @@ export function JourneyPlannerForm({
             <div className="flex flex-col items-start lg:col-span-4 lg:items-end">
               <label className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 lg:w-[248px]">
                 <Clock className="h-3.5 w-3.5 text-sky-600" />
-                Departure time
+                {t('Departure time', 'छूटने का समय')}
                 <span className="ml-auto text-[11px] font-medium text-slate-400">
-                  Drag or scroll
+                  {t('Drag or scroll', 'स्क्रॉल करें')}
                 </span>
               </label>
               <TimeWheel
@@ -470,7 +494,7 @@ export function JourneyPlannerForm({
                 surfaceColor="#EAF3FC"
                 selectionColor="#FFFFFF"
                 inkColor="#0F172A"
-                ariaLabel="Onward connection departure time"
+                ariaLabel={t('Onward connection departure time', 'कनेक्शन छूटने का समय')}
                 className="w-full sm:w-[248px]"
               />
             </div>
@@ -480,7 +504,10 @@ export function JourneyPlannerForm({
         {/* Submit */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">
-            Powered by live train status and real hourly fog forecasts along your exact route.
+            {t(
+              'Powered by live train status and real hourly fog forecasts along your exact route.',
+              'आपकी ट्रेन की लाइव स्थिति और पूरे रूट के असली कोहरा पूर्वानुमान पर आधारित।'
+            )}
           </p>
           <StarBorder
             type="submit"
@@ -500,7 +527,9 @@ export function JourneyPlannerForm({
             disabled={loading || !loadedTrain}
             className="w-full px-6 py-3 text-sm font-semibold shadow-sm sm:w-auto"
           >
-            {loading ? 'Checking live train & fog forecast...' : 'Check My Journey'}
+            {loading
+              ? t('Checking live train & fog forecast...', 'लाइव ट्रेन और कोहरे का अनुमान जांच रहे हैं...')
+              : t('Check My Journey', 'मेरी यात्रा जांचें')}
             <ArrowRight className="h-4 w-4" />
           </StarBorder>
         </div>

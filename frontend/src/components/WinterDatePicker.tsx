@@ -2,6 +2,7 @@ import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage, type Language } from '../i18n/LanguageContext';
 import StarBorder from './StarBorder';
 
 interface Props {
@@ -11,8 +12,9 @@ interface Props {
   className?: string;
 }
 
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-const MONTHS = [
+const WEEKDAYS_EN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const WEEKDAYS_HI = ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'];
+const MONTHS_EN = [
   'January',
   'February',
   'March',
@@ -26,6 +28,21 @@ const MONTHS = [
   'November',
   'December',
 ];
+const MONTHS_HI = [
+  'जनवरी',
+  'फ़रवरी',
+  'मार्च',
+  'अप्रैल',
+  'मई',
+  'जून',
+  'जुलाई',
+  'अगस्त',
+  'सितंबर',
+  'अक्टूबर',
+  'नवंबर',
+  'दिसंबर',
+];
+const MONTHS_SHORT_HI = ['जन', 'फर', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -49,9 +66,10 @@ function todayIso(): string {
   return toIso(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-function formatTriggerDate(iso: string): string {
+function formatTriggerDate(iso: string, lang: Language): string {
   const { year, month, day } = parseIso(iso);
-  const shortMonth = MONTHS[month]?.slice(0, 3) ?? '';
+  const shortMonth =
+    lang === 'hi' ? (MONTHS_SHORT_HI[month] ?? '') : (MONTHS_EN[month]?.slice(0, 3) ?? '');
   return `${pad(day)} ${shortMonth} ${year}`;
 }
 
@@ -93,6 +111,9 @@ function buildMonthGrid(year: number, month: number): DayCell[] {
 }
 
 export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', className = '' }: Props) {
+  const { lang, isHi, t } = useLanguage();
+  const weekdays = isHi ? WEEKDAYS_HI : WEEKDAYS_EN;
+  const months = isHi ? MONTHS_HI : MONTHS_EN;
   const [open, setOpen] = useState(false);
   const parsed = useMemo(() => parseIso(value), [value]);
   const [draftIso, setDraftIso] = useState(value);
@@ -210,7 +231,7 @@ export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', c
         } ${className}`}
       >
         <Calendar className="h-4 w-4 shrink-0 text-sky-600" />
-        <span className="truncate">{formatTriggerDate(value)}</span>
+        <span className="truncate">{formatTriggerDate(value, lang)}</span>
       </button>
 
       {typeof document !== 'undefined' &&
@@ -256,7 +277,7 @@ export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', c
                   </div>
 
                   <span className="select-none text-sm font-bold tracking-tight text-[#0C4A6E]">
-                    {MONTHS[viewMonth]} {viewYear}
+                    {months[viewMonth]} {viewYear}
                   </span>
 
                   <div className="flex items-center gap-1.5">
@@ -281,7 +302,7 @@ export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', c
 
                 {/* Monday-first Weekday Labels */}
                 <div className="mb-1.5 grid grid-cols-7 text-center">
-                  {WEEKDAYS.map((wd) => (
+                  {weekdays.map((wd) => (
                     <span
                       key={wd}
                       className="py-1 text-[11px] font-semibold tracking-wide text-[#4A749C]"
@@ -325,7 +346,7 @@ export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', c
                     onClick={() => setOpen(false)}
                     className="rounded-xl border border-[#4A749C]/30 bg-white/85 py-2.5 text-sm font-semibold text-sky-950 shadow-sm transition hover:border-sky-300 hover:bg-white"
                   >
-                    Cancel
+                    {t('Cancel', 'रद्द करें')}
                   </button>
                   <StarBorder
                     type="button"
@@ -344,7 +365,7 @@ export function WinterDatePicker({ value, onChange, ariaLabel = 'Select date', c
                     onClick={handleApply}
                     className="w-full py-2.5 text-sm font-semibold"
                   >
-                    Apply
+                    {t('Apply', 'चुनें')}
                   </StarBorder>
                 </div>
               </motion.div>

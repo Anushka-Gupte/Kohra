@@ -302,6 +302,7 @@ def watchlist_handler(
             connection = _build_connection_spec(raw_conn)
             scenario = body.get("scenario_override")
             scenario_str = str(scenario).upper() if scenario else None
+            language = "hi" if str(body.get("language") or "en").strip().lower().startswith("hi") else "en"
 
             # Run initial risk evaluation right away
             report = analyze_journey(
@@ -326,6 +327,7 @@ def watchlist_handler(
                 "journey_id": journey_id,
                 "owner_id": client_id or "",
                 "email": email,
+                "language": language,
                 "train_number": train_number,
                 "train_name": report.prediction.train_name,
                 "boarding_station": boarding,
@@ -414,10 +416,12 @@ def advise_handler(
                 if isinstance(k, str) and isinstance(v, str) and v.strip():
                     station_names[k.strip().upper()] = v.strip()
 
+        language = "hi" if str(body.get("language") or "en").strip().lower().startswith("hi") else "en"
         advice = rt.advisor.advise(
             analysis=analysis,
             question=question,
             station_names=station_names,
+            language=language,
         )
         return json_response(200, advice.to_dict())
     except ValueError as exc:

@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { DelayPrediction, Station } from '../types';
 import {
   formatClockTime,
@@ -23,21 +24,27 @@ interface Props {
 }
 
 export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
+  const { lang, t } = useLanguage();
   const chartData = prediction.stop_fog_trace.map((pt) => ({
-    city: stationName(pt.station, stationsByCode),
-    time: formatClockTime(pt.scheduled_time),
+    city: stationName(pt.station, stationsByCode, lang),
+    time: formatClockTime(pt.scheduled_time, lang),
     visibility: Math.min(2000, Math.round(pt.visibility_m)),
     rawVisibility: Math.round(pt.visibility_m),
-    fogTag: friendlyFogLabel(pt.visibility_m).label,
+    fogTag: friendlyFogLabel(pt.visibility_m, lang).label,
   }));
 
   return (
     <section className="grid gap-5 lg:grid-cols-2">
-      {/* Left: Plain-English 3 Reasons */}
+      {/* Left: Plain-English / Plain-Hindi 3 Reasons */}
       <div className="frost-card p-5 sm:p-6">
-        <h3 className="text-base font-bold text-slate-900">Why your train may be delayed</h3>
+        <h3 className="text-base font-bold text-slate-900">
+          {t('Why your train may be delayed', 'आपकी ट्रेन क्यों लेट हो सकती है')}
+        </h3>
         <p className="mt-0.5 text-xs text-slate-500">
-          Three winter conditions we checked for your journey
+          {t(
+            'Three winter conditions we checked for your journey',
+            'आपकी यात्रा के लिए जाँचे गए तीन मुख्य सर्दी के कारण'
+          )}
         </p>
 
         <div className="mt-4 space-y-3">
@@ -48,18 +55,18 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
                 ? {
                     pill: 'bg-rose-50 text-rose-700',
                     iconBg: 'bg-rose-50 text-rose-600',
-                    label: 'Major impact',
+                    label: t('Major impact', 'बड़ा असर'),
                   }
                 : factor.severity === 'MEDIUM'
                   ? {
                       pill: 'bg-amber-50 text-amber-800',
                       iconBg: 'bg-amber-50 text-amber-600',
-                      label: 'Moderate impact',
+                      label: t('Moderate impact', 'मध्यम असर'),
                     }
                   : {
                       pill: 'bg-emerald-50 text-emerald-700',
                       iconBg: 'bg-emerald-50 text-emerald-600',
-                      label: 'Low impact',
+                      label: t('Low impact', 'कम असर'),
                     };
 
             return (
@@ -73,7 +80,7 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-bold text-slate-900">
-                      {friendlyFactorTitle(factor.name)}
+                      {friendlyFactorTitle(factor.name, lang)}
                     </h4>
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone.pill}`}>
                       {tone.label}
@@ -90,9 +97,14 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
       {/* Right: Gentle Route Fog Visibility Chart */}
       <div className="frost-card flex flex-col justify-between p-5 sm:p-6">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Visibility along your route</h3>
+          <h3 className="text-base font-bold text-slate-900">
+            {t('Visibility along your route', 'आपके रूट पर दृश्यता (Visibility)')}
+          </h3>
           <p className="mt-0.5 text-xs text-slate-500">
-            Trains slow down significantly whenever fog visibility drops below 200 meters
+            {t(
+              'Trains slow down significantly whenever fog visibility drops below 200 meters',
+              'जब कोहरे में दृश्यता 200 मीटर से कम होती है, तो ट्रेनों की रफ़्तार काफ़ी धीमी हो जाती है'
+            )}
           </p>
         </div>
 
@@ -129,7 +141,12 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
                         {pt.city} · {pt.time}
                       </div>
                       <div className="mt-0.5 text-slate-600">
-                        Visibility: <strong>{pt.rawVisibility}m</strong> ({pt.fogTag})
+                        {t('Visibility:', 'दृश्यता:')}{' '}
+                        <strong>
+                          {pt.rawVisibility}
+                          {t('m', ' मी')}
+                        </strong>{' '}
+                        ({pt.fogTag})
                       </div>
                     </div>
                   );
@@ -140,7 +157,7 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
                 stroke="#EF4444"
                 strokeDasharray="4 4"
                 label={{
-                  value: 'Dense Fog (200m)',
+                  value: t('Dense Fog (200m)', 'घना कोहरा (200m)'),
                   position: 'insideTopRight',
                   fill: '#DC2626',
                   fontSize: 11,
@@ -160,11 +177,13 @@ export function DelayStoryAndChart({ prediction, stationsByCode }: Props) {
 
         <div className="mt-3 flex items-center justify-between rounded-xl bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-900">
           <span>
-            Lowest expected visibility:{' '}
-            <strong>{Math.round(prediction.min_route_visibility_m)} meters</strong>
+            {t('Lowest expected visibility:', 'सबसे कम संभावित दृश्यता:')}{' '}
+            <strong>
+              {Math.round(prediction.min_route_visibility_m)} {t('meters', 'मीटर')}
+            </strong>
           </span>
           <span className="font-semibold">
-            {friendlyFogLabel(prediction.min_route_visibility_m).label}
+            {friendlyFogLabel(prediction.min_route_visibility_m, lang).label}
           </span>
         </div>
       </div>

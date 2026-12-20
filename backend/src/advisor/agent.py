@@ -82,6 +82,44 @@ OFF_TOPIC_REFUSAL = (
     "heaviest, or whether to switch trains."
 )
 
+OFF_TOPIC_REFUSAL_HI = (
+    "मैं केवल आपकी ट्रेन यात्रा, सर्दियों के कोहरे की देरी, ट्रांसफर और वैकल्पिक ट्रेनों "
+    "से जुड़े सवालों में मदद कर सकता हूँ। पूछें कि घर से कब निकलना है, कोहरा कहाँ सबसे "
+    "घना है, या क्या ट्रेन बदलनी चाहिए।"
+)
+
+STATION_HINDI_NAMES: dict[str, str] = {
+    "NDLS": "नई दिल्ली",
+    "DLI": "पुरानी दिल्ली",
+    "ANVT": "आनंद विहार टर्मिनल",
+    "NZM": "हज़रत निज़ामुद्दीन",
+    "GZB": "गाज़ियाबाद",
+    "CNB": "कानपुर सेंट्रल",
+    "PRYJ": "प्रयागराज जं.",
+    "ALD": "प्रयागराज जं.",
+    "LKO": "लखनऊ चारबाग",
+    "BSB": "वाराणसी जं.",
+    "BSBS": "बनारस",
+    "DDU": "पं. दीनदयाल उपाध्याय जं.",
+    "PNBE": "पटना जं.",
+    "HWH": "हावड़ा जं.",
+    "SDAH": "सियालदह",
+    "AGC": "आगरा कैंट",
+    "MTJ": "मथुरा जं.",
+    "UMB": "अंबाला कैंट",
+    "LDH": "लुधियाना जं.",
+    "ASR": "अमृतसर जं.",
+    "JAT": "जम्मू तवी",
+    "SVDK": "श्री माता वैष्णो देवी कटरा",
+    "CDG": "चंडीगढ़",
+    "JP": "जयपुर जं.",
+    "MB": "मुरादाबाद",
+    "GKP": "गोरखपुर जं.",
+    "BPL": "भोपाल जं.",
+    "VGLJ": "वीरांगना लक्ष्मीबाई झांसी",
+    "JHS": "झांसी",
+}
+
 TRAVEL_QUESTION_KEYWORDS = (
     "train", "fog", "kohra", "delay", "late", "time", "timing", "leave", "home",
     "depart", "arrival", "arrive", "reach", "miss", "safe", "risk", "margin",
@@ -93,7 +131,19 @@ TRAVEL_QUESTION_KEYWORDS = (
     "luggage", "bag", "food", "snack", "water", "kids", "family", "elderly",
     "overnight", "morning", "night", "route", "trip", "journey", "travel",
     "schedule", "reschedule", "express", "rajdhani", "vande", "shatabdi",
+    # Hindi & Hinglish travel terms
+    "ट्रेन", "गाड़ी", "कोहरा", "धुंध", "देरी", "लेट", "समय", "घर", "निकल",
+    "प्रस्थान", "पहुंच", "स्टेशन", "प्लेटफॉर्म", "कनेक्शन", "ट्रांसफर", "विकल्प",
+    "बदल", "टिकट", "सीट", "कोच", "फ्लाइट", "एयरपोर्ट", "मेट्रो", "बस", "कैब",
+    "टैक्सी", "ऑटो", "मौसम", "ठंड", "सर्दी", "कंबल", "जैकेट", "सामान", "बैग",
+    "खाना", "परिवार", "बच्चे", "बुजुर्ग", "सुबह", "रात", "यात्रा", "सफर", "रूट",
+    "kab", "nikalna", "niklu", "kaha", "kahan", "kitna", "deri", "thandi",
+    "sardi", "gaadi", "badlu", "badalna", "pahunchegi", "chhoot", "chut",
 )
+
+
+def _normalize_language(language: str | None) -> str:
+    return "hi" if str(language or "en").strip().lower().startswith("hi") else "en"
 
 
 def _is_travel_related_question(
@@ -112,19 +162,29 @@ def _is_travel_related_question(
     return False
 
 
-def _fmt_duration(minutes: int) -> str:
+def _fmt_duration(minutes: int, language: str = "en") -> str:
     mins = max(0, int(round(minutes)))
+    if language == "hi":
+        if mins < 60:
+            return f"{mins} मिनट"
+        hrs, rem = divmod(mins, 60)
+        return f"{hrs} घं {rem} मि" if rem else f"{hrs} घंटे"
     if mins < 60:
         return f"{mins} min"
     hrs, rem = divmod(mins, 60)
     return f"{hrs}h {rem}m" if rem else f"{hrs}h"
 
 
-def _fmt_clock(iso_str: str | None) -> str:
+def _fmt_clock(iso_str: str | None, language: str = "en") -> str:
     if not iso_str:
         return ""
     try:
         dt = datetime.strptime(iso_str[:16], "%Y-%m-%dT%H:%M")
+        if language == "hi":
+            hr = dt.hour
+            period = "सुबह" if 4 <= hr < 12 else "दोपहर" if 12 <= hr < 16 else "शाम" if 16 <= hr < 20 else "रात"
+            hr12 = hr % 12 or 12
+            return f"{period} {hr12}:{dt.minute:02d}"
         return dt.strftime("%I:%M %p").lstrip("0")
     except ValueError:
         return iso_str
@@ -202,8 +262,10 @@ def build_deterministic_advice(
     analysis: dict[str, Any],
     question: str | None = None,
     station_names: dict[str, str] | None = None,
+    language: str = "en",
 ) -> AdvisorResponse:
     """Rich, zero-failure, route-specific advice & Q&A grounded in real analysis data."""
+    lang = _normalize_language(language)
     summary = inspect_journey_summary(analysis)
     backups = inspect_backup_options(analysis)
     names = station_names or {}
@@ -211,9 +273,15 @@ def build_deterministic_advice(
     board_code = str(summary.get("boarding_station") or "")
     alight_code = str(summary.get("alighting_station") or "")
     worst_code = str(summary.get("worst_fog_station") or alight_code)
-    board_city = names.get(board_code, board_code or "your boarding station")
-    alight_city = names.get(alight_code, alight_code or "your arrival station")
-    worst_city = names.get(worst_code, worst_code or alight_city)
+
+    if lang == "hi":
+        board_city = STATION_HINDI_NAMES.get(board_code) or names.get(board_code, board_code or "बोर्डिंग स्टेशन")
+        alight_city = STATION_HINDI_NAMES.get(alight_code) or names.get(alight_code, alight_code or "आगमन स्टेशन")
+        worst_city = STATION_HINDI_NAMES.get(worst_code) or names.get(worst_code, worst_code or alight_city)
+    else:
+        board_city = names.get(board_code, board_code or "your boarding station")
+        alight_city = names.get(alight_code, alight_code or "your arrival station")
+        worst_city = names.get(worst_code, worst_code or alight_city)
 
     guide = inspect_station_transfer_guide(alight_code, str(summary.get("connection_mode", "TRAIN")))
     if alight_city != alight_code:
@@ -228,10 +296,192 @@ def build_deterministic_advice(
     miss_pct = int(summary.get("miss_probability_pct") or 0)
     conn_mode = str(summary.get("connection_mode") or "TRAIN").upper()
     conn_label = str(summary.get("connection_label") or f"your onward {conn_mode.lower()}")
-    conn_time = _fmt_clock(summary.get("connection_departure"))
-    pred_arr = _fmt_clock(summary.get("predicted_arrival_expected"))
-    sched_dep = _fmt_clock(summary.get("scheduled_departure"))
+    conn_time = _fmt_clock(summary.get("connection_departure"), lang)
+    pred_arr = _fmt_clock(summary.get("predicted_arrival_expected"), lang)
+    sched_dep = _fmt_clock(summary.get("scheduled_departure"), lang)
     top_alt = backups["options"][0] if backups["options"] else None
+
+    if lang == "hi":
+        if risk_level == "CRITICAL":
+            headline = f"{board_city} से निकलने से पहले {alight_city} पर अपना {conn_time or 'आगे का'} कनेक्शन सुरक्षित करें"
+        elif risk_level == "AT_RISK":
+            headline = f"{alight_city} पर ट्रांसफर का समय कम है — एक विकल्प तैयार रखें"
+        else:
+            headline = f"आपकी {board_city} से {alight_city} यात्रा अभी सुरक्षित दिख रही है"
+
+        if spillover_min >= 45:
+            tip_timing = AdvisorTip(
+                category="timing",
+                title=f"{board_city} निकलने से पहले थोड़ा रुकें",
+                body=(
+                    f"{train_label} के आने वाले डिब्बे पहले से ~{_fmt_duration(spillover_min, 'hi')} देरी से चल रहे हैं। "
+                    f"{sched_dep} की ट्रेन के लिए कैब बुक करने से पहले लाइव स्थिति एक बार फिर जांच लें।"
+                ),
+            )
+        elif delay_min >= 60:
+            tip_timing = AdvisorTip(
+                category="timing",
+                title=f"~{_fmt_duration(delay_min, 'hi')} की देरी के अनुसार योजना बनाएं",
+                body=(
+                    f"{alight_city} पर आगमन लगभग {pred_arr} तक संभावित है ({worst_city} के पास कोहरा बढ़ने पर "
+                    f"~{_fmt_duration(upper_min, 'hi')} तक)। परिवार या कैब ड्राइवर को पहले से बता दें।"
+                ),
+            )
+        else:
+            tip_timing = AdvisorTip(
+                category="timing",
+                title=f"तय समय पर {board_city} के लिए निकलें",
+                body=(
+                    f"{train_label} में अभी लगभग ~{_fmt_duration(delay_min, 'hi')} की सामान्य देरी दिख रही है "
+                    f"(अनुमानित आगमन {pred_arr})। हमेशा की तरह {sched_dep} से 20–30 मिनट पहले स्टेशन पहुंचें।"
+                ),
+            )
+
+        if top_alt and risk_level != "SAFE":
+            alt_dep = _fmt_clock(top_alt.get("departure"), "hi")
+            alt_risk = top_alt.get("new_miss_probability_pct")
+            risk_note = f"जिससे छूटने का जोखिम घटकर {alt_risk}% रह जाता है" if alt_risk is not None else "और काफी सुरक्षित समय मिलता है"
+            tip_transfer = AdvisorTip(
+                category="backup",
+                title="सुरक्षित वैकल्पिक ट्रेन तैयार है",
+                body=(
+                    f"{top_alt['title']}"
+                    f"{f' (प्रस्थान {alt_dep})' if alt_dep else ''} आपका सबसे अच्छा विकल्प है, {risk_note}।"
+                ),
+            )
+        elif conn_mode == "FLIGHT":
+            tip_transfer = AdvisorTip(
+                category="transfer",
+                title=f"{alight_city} से एयरपोर्ट ट्रांसफर सलाह",
+                body=(
+                    f"{alight_city} से उतरकर एयरपोर्ट जाने के लिए कम से कम 2 घंटे का अतिरिक्त समय रखें — "
+                    f"सुबह के कोहरे में सड़क ट्रैफिक धीमा हो सकता है।"
+                ),
+            )
+        elif conn_mode == "BUS":
+            tip_transfer = AdvisorTip(
+                category="transfer",
+                title=f"{alight_city} स्टेशन से बस स्टैंड ट्रांसफर",
+                body=(
+                    f"{alight_city} पर उतरने और {conn_time} की बस के बीच कम से कम 45 मिनट का समय रखें, "
+                    f"क्योंकि सुबह के कोहरे में ऑटो और कैब धीमे चलते हैं।"
+                ),
+            )
+        else:
+            tip_transfer = AdvisorTip(
+                category="transfer",
+                title=f"{alight_city} पर प्लेटफॉर्म बदलना",
+                body=(
+                    f"{alight_city} पहुंचने से पहले ही {conn_label} ({conn_time}) का प्लेटफॉर्म नंबर जांच लें "
+                    f"ताकि आप सीधे फुट ओवरब्रिज से जा सकें।"
+                ),
+            )
+
+        if min_vis <= 250 or delay_min >= 100:
+            tip_comfort = AdvisorTip(
+                category="comfort",
+                title=f"{worst_city} के पास ठंड व कोहरे की तैयारी",
+                body=(
+                    f"{worst_city} के पास दृश्यता ~{min_vis} मीटर तक कम हो सकती है। चार्ज पावर बैंक, "
+                    f"अतिरिक्त गर्म कपड़े और हल्का नाश्ता साथ रखें; स्टेशन के एसी वेटिंग हॉल का उपयोग करें।"
+                ),
+            )
+        else:
+            tip_comfort = AdvisorTip(
+                category="comfort",
+                title=f"{alight_city} के लिए सर्दी की सलाह",
+                body=(
+                    f"उत्तर भारत में सुबह 2 से 7 बजे के बीच कोहरा अचानक बढ़ सकता है। गर्म कपड़े साथ रखें और "
+                    f"प्रस्थान से पहले कोहरा ईमेल अलर्ट चालू रखें।"
+                ),
+            )
+
+        suggested_hi: list[str] = []
+        if risk_level != "SAFE" and top_alt:
+            suggested_hi.append("क्या मुझे अभी वैकल्पिक ट्रेन लेनी चाहिए?")
+        else:
+            suggested_hi.append(f"{board_city} के लिए घर से कब निकलना चाहिए?")
+
+        if conn_mode == "FLIGHT":
+            suggested_hi.append(f"{alight_city} से एयरपोर्ट कैसे पहुंचें?")
+        elif conn_mode == "BUS":
+            suggested_hi.append("क्या सुबह के कोहरे में कैब धीमी चलेगी?")
+        else:
+            suggested_hi.append(f"क्या सामान के साथ {alight_city} पर ट्रांसफर सुरक्षित है?")
+
+        suggested_hi.append(f"{alight_city} से पहले कोहरा कहाँ सबसे घना है?")
+
+        answer_hi: str | None = None
+        if question and question.strip():
+            q = question.strip().lower()
+            route_terms = (
+                str(summary.get("train_number") or ""),
+                str(summary.get("train_name") or ""),
+                board_code,
+                alight_code,
+                worst_code,
+                board_city,
+                alight_city,
+                worst_city,
+                names.get(board_code, ""),
+                names.get(alight_code, ""),
+                names.get(worst_code, ""),
+            )
+            if not _is_travel_related_question(q, extra_terms=route_terms):
+                answer_hi = OFF_TOPIC_REFUSAL_HI
+            elif any(w in q for w in ("backup", "switch", "alternative", "rebook", "विकल्प", "बदल", "badlu", "badalna")):
+                if top_alt:
+                    alt_dep = _fmt_clock(top_alt.get("departure"), "hi")
+                    answer_hi = (
+                        f"हाँ — {top_alt['title']}"
+                        f"{f' (प्रस्थान {alt_dep})' if alt_dep else ''} पर शिफ्ट करना सबसे सुरक्षित विकल्प है। "
+                        f"अभी आपकी वर्तमान ट्रेन में {conn_label} छूटने का {miss_pct}% जोखिम है, जबकि यह विकल्प बेहतर सुरक्षा देता है।"
+                    )
+                else:
+                    answer_hi = (
+                        f"अभी ट्रेन बदलने की ज़रूरत नहीं है — {train_label} के पास {alight_city} पर आपके {conn_time} "
+                        f"कनेक्शन के लिए पर्याप्त समय है। बस रात भर ईमेल अलर्ट चालू रखें।"
+                    )
+            elif any(w in q for w in ("airport", "flight", "cab", "taxi", "metro", "bus", "एयरपोर्ट", "फ्लाइट", "कैब", "बस", "मेट्रो")):
+                answer_hi = (
+                    f"आपकी ट्रेन {alight_city} लगभग {pred_arr} तक पहुंचने की उम्मीद है और कनेक्शन {conn_time} पर है। "
+                    f"सुबह के कोहरे को देखते हुए स्टेशन से बाहर निकलने और कैब/मेट्रो की योजना पहले से तैयार रखें।"
+                )
+            elif any(w in q for w in ("leave", "home", "depart", "when", "कब", "घर", "निकल", "kab", "nikalna", "niklu")):
+                if spillover_min >= 45:
+                    answer_hi = (
+                        f"अभी कैब बुक करने में जल्दबाज़ी न करें — {train_label} के आने वाले डिब्बे ~{_fmt_duration(spillover_min, 'hi')} "
+                        f"देरी से चल रहे हैं। {sched_dep} से 2 घंटे पहले स्थिति दोबारा जांचें या कोहरा ईमेल अलर्ट का इंतज़ार करें।"
+                    )
+                else:
+                    answer_hi = (
+                        f"तय समय पर घर से निकलें ताकि {sched_dep} से 20–30 मिनट पहले {board_city} पहुंच सकें। "
+                        f"अभी शुरुआती देरी कम है, हालांकि रास्ते के कोहरे से लगभग ~{_fmt_duration(delay_min, 'hi')} देरी जुड़ सकती है।"
+                    )
+            elif any(w in q for w in ("fog", "visibility", "weather", "where", "cold", "pack", "कोहरा", "धुंध", "कहाँ", "मौसम", "ठंड", "kaha", "kahan")):
+                answer_hi = (
+                    f"सबसे कम दृश्यता {worst_city} के पास (लगभग ~{min_vis} मीटर) दिख रही है। "
+                    f"गर्म कपड़े, पावर बैंक और पानी साथ रखें — जरूरत पड़ने पर {alight_city} के एसी वेटिंग हॉल का उपयोग करें।"
+                )
+            else:
+                extra_note = (
+                    f", इसलिए {top_alt['title']} को विकल्प के तौर पर तैयार रखना बेहतर होगा।"
+                    if top_alt and risk_level != "SAFE"
+                    else ", जो फिलहाल सुरक्षित दिख रहा है।"
+                )
+                answer_hi = (
+                    f"{train_label} ({board_city} से {alight_city}) में लगभग ~{_fmt_duration(delay_min, 'hi')} "
+                    f"कोहरे की देरी के साथ आगमन {pred_arr} के आसपास संभावित है। आपके {conn_time} कनेक्शन के "
+                    f"छूटने का जोखिम {miss_pct}% है{extra_note}"
+                )
+
+        return AdvisorResponse(
+            headline=headline,
+            tips=(tip_timing, tip_transfer, tip_comfort),
+            answer=answer_hi,
+            suggested_questions=tuple(suggested_hi[:3]),
+            advisor_engine="route_smart_fallback",
+        )
 
     # 1. Headline
     if risk_level == "CRITICAL":
@@ -458,7 +708,9 @@ class KohraTravelAdvisor:
         analysis: dict[str, Any],
         question: str | None,
         station_names: dict[str, str] | None,
+        language: str = "en",
     ) -> str:
+        lang = _normalize_language(language)
         pred = analysis.get("prediction") or {}
         names = station_names or {}
         b_code = str(pred.get("boarding_station") or "")
@@ -469,6 +721,12 @@ class KohraTravelAdvisor:
             "Use your tools to inspect the journey summary, backup options, and station transfer guide.",
             "Then respond with the exact JSON schema requested in your instructions.",
         ]
+        if lang == "hi":
+            lines.append(
+                "LANGUAGE REQUIREMENT: Write ALL user-facing text ('headline', every tip's 'title' and 'body', "
+                "'answer', and 'suggested_questions') completely in natural, everyday Hindi (Devanagari script). "
+                "Keep all JSON keys and 'category' values strictly in English."
+            )
         if question and question.strip():
             lines.append(f"Traveler's specific question: {question.strip()}")
         else:
@@ -480,6 +738,7 @@ class KohraTravelAdvisor:
         analysis: dict[str, Any],
         question: str | None,
         station_names: dict[str, str] | None,
+        language: str = "en",
     ) -> dict[str, Any] | None:
         """Invoke official AWS Strands Agents SDK when installed in the Python environment."""
         try:
@@ -507,14 +766,14 @@ class KohraTravelAdvisor:
             model_id=self.model_id,
             region_name=self.region,
             temperature=0.3,
-            max_tokens=650,
+            max_tokens=750,
         )
         agent = Agent(
             model=model,
             system_prompt=SYSTEM_PROMPT,
             tools=[get_journey_summary, get_backup_options, get_station_transfer_guide],
         )
-        result = agent(self._build_user_prompt(analysis, question, station_names))
+        result = agent(self._build_user_prompt(analysis, question, station_names, language=language))
         return _extract_json_block(str(result))
 
     def _invoke_bedrock_converse(
@@ -522,17 +781,24 @@ class KohraTravelAdvisor:
         analysis: dict[str, Any],
         question: str | None,
         station_names: dict[str, str] | None,
+        language: str = "en",
     ) -> dict[str, Any]:
         """Zero-Docker Lambda Bedrock Converse tool-calling agent (pure boto3)."""
         client = self._get_bedrock_client()
         messages: list[dict[str, Any]] = [
-            {"role": "user", "content": [{"text": self._build_user_prompt(analysis, question, station_names)}]}
+            {
+                "role": "user",
+                "content": [
+                    {"text": self._build_user_prompt(analysis, question, station_names, language=language)}
+                ],
+            }
         ]
         model_candidates = [self.model_id]
         if self.model_id.startswith("apac."):
             model_candidates.append(self.model_id.removeprefix("apac."))
 
         active_model = model_candidates[0]
+        max_tokens = 850 if _normalize_language(language) == "hi" else 650
         for step in range(4):
             try:
                 response = client.converse(
@@ -540,7 +806,7 @@ class KohraTravelAdvisor:
                     system=[{"text": SYSTEM_PROMPT}],
                     messages=messages,
                     toolConfig={"tools": BEDROCK_TOOL_SPECS},
-                    inferenceConfig={"maxTokens": 650, "temperature": 0.3},
+                    inferenceConfig={"maxTokens": max_tokens, "temperature": 0.3},
                 )
             except Exception:
                 if step == 0 and len(model_candidates) > 1 and active_model == model_candidates[0]:
@@ -550,7 +816,7 @@ class KohraTravelAdvisor:
                         system=[{"text": SYSTEM_PROMPT}],
                         messages=messages,
                         toolConfig={"tools": BEDROCK_TOOL_SPECS},
-                        inferenceConfig={"maxTokens": 650, "temperature": 0.3},
+                        inferenceConfig={"maxTokens": max_tokens, "temperature": 0.3},
                     )
                 else:
                     raise
@@ -598,10 +864,17 @@ class KohraTravelAdvisor:
         analysis: dict[str, Any],
         question: str | None = None,
         station_names: dict[str, str] | None = None,
+        language: str = "en",
     ) -> AdvisorResponse:
         """Generate grounded winter travel advice and optional Q&A answer."""
+        lang = _normalize_language(language)
         had_question = bool(question and question.strip())
-        fallback = build_deterministic_advice(analysis, question=question, station_names=station_names)
+        fallback = build_deterministic_advice(
+            analysis,
+            question=question,
+            station_names=station_names,
+            language=lang,
+        )
 
         if not self.enabled:
             return fallback
@@ -609,7 +882,7 @@ class KohraTravelAdvisor:
         # 1. Try AWS Strands Agents SDK if installed (e.g., local Strands runtime or Layer)
         if self._bedrock_client is None:
             try:
-                strands_raw = self._invoke_strands_agent(analysis, question, station_names)
+                strands_raw = self._invoke_strands_agent(analysis, question, station_names, language=lang)
                 if strands_raw is not None:
                     return _normalize_response(
                         strands_raw,
@@ -622,7 +895,7 @@ class KohraTravelAdvisor:
 
         # 2. Try zero-Docker boto3 Bedrock Converse tool-calling agent
         try:
-            bedrock_raw = self._invoke_bedrock_converse(analysis, question, station_names)
+            bedrock_raw = self._invoke_bedrock_converse(analysis, question, station_names, language=lang)
             return _normalize_response(
                 bedrock_raw,
                 fallback=fallback,

@@ -1,4 +1,5 @@
 import { ArrowRight, CheckCircle2, Compass, Play, Sparkles, TrainFront } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { AlternativeOption } from '../types';
 import {
   formatClockTime,
@@ -21,6 +22,8 @@ export function AlternativesSection({
   previewBackup,
   onPreviewBackup,
 }: Props) {
+  const { lang, t } = useLanguage();
+
   if (alternatives.length === 0) {
     if (primaryRiskLevel === 'SAFE') {
       return (
@@ -44,10 +47,14 @@ export function AlternativesSection({
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">No changes needed right now</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  {t('No changes needed right now', 'अभी ट्रेन बदलने की ज़रूरत नहीं है')}
+                </h3>
                 <p className="text-sm text-slate-600">
-                  Your current train and connection look comfortable. You can still set an email alert
-                  below in case fog thickens overnight.
+                  {t(
+                    'Your current train and connection look comfortable. You can still set an email alert below in case fog thickens overnight.',
+                    'आपकी मौजूदा ट्रेन और आगे का कनेक्शन सुरक्षित लग रहा है। रात में कोहरा बढ़ने की स्थिति के लिए नीचे मुफ़्त ईमेल अलर्ट ज़रूर लगा लें।'
+                  )}
                 </p>
               </div>
             </div>
@@ -64,17 +71,22 @@ export function AlternativesSection({
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-blue-600" />
-            <h3 className="text-lg font-bold text-slate-900">What to take instead</h3>
+            <h3 className="text-lg font-bold text-slate-900">
+              {t('What to take instead', 'इसकी जगह कौन-सी ट्रेन लें')}
+            </h3>
           </div>
           <p className="mt-0.5 text-sm text-slate-500">
-            Safer options ranked to protect your onward plan — click “Preview on Track” to compare
+            {t(
+              'Safer options ranked to protect your onward plan — click “Preview on Track” to compare',
+              'आपके आगे के कनेक्शन को बचाने के लिए सुरक्षित विकल्प — तुलना करने के लिए “ट्रैक पर देखें” पर क्लिक करें'
+            )}
           </p>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {alternatives.map((alt, index) => {
-          const badge = friendlyAlternativeBadge(alt, index);
+          const badge = friendlyAlternativeBadge(alt, index, lang);
           const isBest = index === 0 && alt.new_risk_level === 'SAFE';
           const isPreviewing = previewBackup?.title === alt.title;
           const Icon = alt.category === 'CORRIDOR_ESCAPE' ? Compass : TrainFront;
@@ -126,8 +138,11 @@ export function AlternativesSection({
                         }`}
                       >
                         {alt.new_risk_level === 'SAFE'
-                          ? 'Safe choice'
-                          : `${alt.new_miss_probability_pct}% miss risk`}
+                          ? t('Safe choice', 'सुरक्षित विकल्प')
+                          : t(
+                              `${alt.new_miss_probability_pct}% miss risk`,
+                              `${alt.new_miss_probability_pct}% छूटने का जोखिम`
+                            )}
                       </span>
                     )}
                   </div>
@@ -140,19 +155,21 @@ export function AlternativesSection({
                   <div className="flex flex-wrap items-center gap-3">
                     {alt.departure_iso && alt.arrival_iso ? (
                       <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                        {formatClockTime(alt.departure_iso)}
+                        {formatClockTime(alt.departure_iso, lang)}
                         <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-                        {formatClockTime(alt.arrival_iso)}
+                        {formatClockTime(alt.arrival_iso, lang)}
                       </span>
                     ) : (
-                      <span className="font-medium text-slate-700">Flexible daytime option</span>
+                      <span className="font-medium text-slate-700">
+                        {t('Flexible daytime option', 'दिन में यात्रा का विकल्प')}
+                      </span>
                     )}
 
                     {alt.predicted_delay_p50_min !== null && (
                       <span>
-                        Delay:{' '}
+                        {t('Delay:', 'अनुमानित देरी:')}{' '}
                         <strong className="text-slate-900">
-                          ~{formatDuration(alt.predicted_delay_p50_min)}
+                          ~{formatDuration(alt.predicted_delay_p50_min, lang)}
                         </strong>
                       </span>
                     )}
@@ -179,7 +196,9 @@ export function AlternativesSection({
                       className="px-3 py-1 text-[11px] font-bold"
                     >
                       <Play className="h-3 w-3" />
-                      {isPreviewing ? 'Showing on Track' : 'Preview on Track'}
+                      {isPreviewing
+                        ? t('Showing on Track', 'ट्रैक पर दिख रही है')
+                        : t('Preview on Track', 'ट्रैक पर देखें')}
                     </StarBorder>
                   )}
                 </div>

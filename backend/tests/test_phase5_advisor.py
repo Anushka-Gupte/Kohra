@@ -269,6 +269,49 @@ class Phase5AdvisorTests(unittest.TestCase):
         missing = advise_handler({"body": "{}"}, None, runtime=rt)
         self.assertEqual(missing["statusCode"], 400)
 
+    def test_hindi_advisor_tips_qa_and_guardrail(self) -> None:
+        rt = build_runtime(
+            use_memory=True,
+            dry_run_alerts=True,
+            settings=Settings(data_mode="SIMULATED", advisor_enabled=False),
+            force_new=True,
+        )
+        # Hindi travel question via HTTP handler
+        resp = advise_handler(
+            {
+                "body": json.dumps(
+                    {
+                        "analysis": SAMPLE_ANALYSIS,
+                        "question": "क्या मुझे अभी वैकल्पिक ट्रेन लेनी चाहिए?",
+                        "language": "hi",
+                        "station_names": {"NDLS": "New Delhi", "CNB": "Kanpur Central", "PRYJ": "Prayagraj Jn"},
+                    }
+                )
+            },
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(resp["statusCode"], 200)
+        body = json.loads(resp["body"])
+        self.assertEqual(len(body["tips"]), 3)
+        self.assertIn("प्रयागराज", body["headline"])
+        self.assertIn("22436", body["answer"])
+
+        # Hindi off-topic guardrail
+        off = build_deterministic_advice(
+            SAMPLE_ANALYSIS,
+            question="पायथन में सॉर्टिंग कोड लिखो",
+            language="hi",
+        )
+        self.assertIn("मैं केवल आपकी ट्रेन यात्रा", off.answer or "")
+
+        # Verify Bedrock prompt includes Hindi language requirement
+        fake = FakeBedrockConverseClient(fail=False)
+        advisor = KohraTravelAdvisor(enabled=True, bedrock_client=fake)
+        advisor.advise(SAMPLE_ANALYSIS, question="कब निकलूं?", language="hi")
+        prompt_text = fake.calls[0]["messages"][0]["content"][0]["text"]
+        self.assertIn("Devanagari", prompt_text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,5 @@
 import { Eye } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { friendlyFogLabel } from '../utils/format';
 
 interface Props {
@@ -7,7 +8,8 @@ interface Props {
 }
 
 export function FogWindowGraphic({ visibilityM, worstStationName }: Props) {
-  const { label, tone } = friendlyFogLabel(visibilityM);
+  const { lang, t } = useLanguage();
+  const { label, tone } = friendlyFogLabel(visibilityM, lang);
   const vis = Math.max(40, Math.min(4000, visibilityM));
 
   // Real optical atmosphere scaling based on actual visibility (meters)
@@ -44,7 +46,9 @@ export function FogWindowGraphic({ visibilityM, worstStationName }: Props) {
       <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600">
         <span className="inline-flex items-center gap-1.5 truncate">
           <Eye className="h-3.5 w-3.5 shrink-0 text-sky-600" />
-          <span className="truncate">View outside near {worstStationName}</span>
+          <span className="truncate">
+            {t(`View outside near ${worstStationName}`, `${worstStationName} के पास बाहर का दृश्य`)}
+          </span>
         </span>
         <span
           className={`shrink-0 rounded-full px-2.5 py-0.5 font-bold ring-1 ${
@@ -55,7 +59,7 @@ export function FogWindowGraphic({ visibilityM, worstStationName }: Props) {
                 : 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
           }`}
         >
-          ~{Math.round(visibilityM)}m · {label}
+          ~{Math.round(visibilityM)}{t('m', 'मी')} · {label}
         </span>
       </div>
 

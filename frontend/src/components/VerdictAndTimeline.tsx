@@ -9,6 +9,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { AlternativeOption, JourneyAnalysisReport, Station } from '../types';
 import {
   formatClockTime,
@@ -36,12 +37,13 @@ export function VerdictAndTimeline({
   previewBackup,
   onClearPreview,
 }: Props) {
+  const { lang, isHi, t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const { prediction, connection_risk: risk, alternatives } = report;
   const isCritical = risk.risk_level === 'CRITICAL';
   const isRisky = risk.risk_level === 'AT_RISK';
 
-  const transferCity = stationName(prediction.alighting_station, stationsByCode);
+  const transferCity = stationName(prediction.alighting_station, stationsByCode, lang);
   const worstStop =
     prediction.stop_fog_trace.length > 0
       ? prediction.stop_fog_trace.reduce((min, cur) =>
@@ -49,43 +51,64 @@ export function VerdictAndTimeline({
         )
       : null;
   const worstCity = worstStop
-    ? stationName(worstStop.station, stationsByCode)
+    ? stationName(worstStop.station, stationsByCode, lang)
     : transferCity;
 
   const bannerTheme = isCritical
     ? {
-        box: 'border-rose-200 bg-gradient-to-br from-rose-50 via-white to-rose-50/40',
         pill: 'bg-rose-600 text-white',
         leaveBanner: 'bg-rose-600 text-white',
-        leaveText: "Don't head to the station yet — switch before you leave home",
+        leaveText: t(
+          "Don't head to the station yet — switch before you leave home",
+          'अभी स्टेशन के लिए न निकलें — घर से निकलने से पहले ट्रेन बदलें'
+        ),
         icon: ShieldAlert,
         iconColor: 'text-rose-600',
-        verdictTitle: 'High chance of missing your connection',
-        verdictSub:
+        verdictTitle: t(
+          'High chance of missing your connection',
+          'आपका आगे का कनेक्शन छूटने की पूरी संभावना है'
+        ),
+        verdictSub: t(
           'Heavy winter fog and incoming delays will likely make you miss this connection. Switch to a safer backup below before leaving home.',
+          'घने कोहरे और पिछली ट्रेन की देरी के कारण यह कनेक्शन छूट सकता है। घर से निकलने से पहले नीचे दिया गया सुरक्षित विकल्प चुनें।'
+        ),
       }
     : isRisky
       ? {
-          box: 'border-amber-200 bg-gradient-to-br from-amber-50 via-white to-amber-50/40',
           pill: 'bg-amber-500 text-white',
           leaveBanner: 'bg-amber-500 text-white',
-          leaveText: 'Check once more before booking your cab — keep a backup ready',
+          leaveText: t(
+            'Check once more before booking your cab — keep a backup ready',
+            'कैब बुक करने से पहले एक बार फिर जांचें — बैकअप ट्रेन तैयार रखें'
+          ),
           icon: AlertTriangle,
           iconColor: 'text-amber-600',
-          verdictTitle: 'Tight connection — keep a backup ready',
-          verdictSub:
+          verdictTitle: t(
+            'Tight connection — keep a backup ready',
+            'समय कम है — एक बैकअप विकल्प तैयार रखें'
+          ),
+          verdictSub: t(
             'Your transfer margin is close to tomorrow’s fog delay range. Keep one of the safer options below ready in case delays grow.',
+            'आपका ट्रांसफ़र समय कोहरे की संभावित देरी के बहुत क़रीब है। अगर देरी बढ़े तो नीचे दिया सुरक्षित विकल्प तैयार रखें।'
+          ),
         }
       : {
-          box: 'border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40',
           pill: 'bg-emerald-600 text-white',
           leaveBanner: 'bg-emerald-600 text-white',
-          leaveText: 'All clear — head to the station as planned',
+          leaveText: t(
+            'All clear — head to the station as planned',
+            'सब ठीक है — तय समय पर स्टेशन के लिए निकलें'
+          ),
           icon: CheckCircle2,
           iconColor: 'text-emerald-600',
-          verdictTitle: 'You’re good to go — connection looks safe',
-          verdictSub:
+          verdictTitle: t(
+            'You’re good to go — connection looks safe',
+            'निश्चिंत रहें — आपका आगे का कनेक्शन सुरक्षित है'
+          ),
+          verdictSub: t(
             'Your transfer buffer should comfortably cover tomorrow’s expected winter weather conditions.',
+            'आपके पास पर्याप्त समय है और कल के मौसम में कनेक्शन आराम से मिल जाना चाहिए।'
+          ),
         };
 
   const StatusIcon = bannerTheme.icon;
@@ -107,8 +130,12 @@ export function VerdictAndTimeline({
   };
 
   // Active Arrival vs. Connection figures — switches live when previewing a backup option!
-  const isPreviewLeg1 = Boolean(previewBackup && previewBackup.category === 'FRESH_RAKE_LEG1' && previewBackup.arrival_iso);
-  const isPreviewLeg2 = Boolean(previewBackup && previewBackup.category === 'LATER_LEG2_CONNECTION' && previewBackup.departure_iso);
+  const isPreviewLeg1 = Boolean(
+    previewBackup && previewBackup.category === 'FRESH_RAKE_LEG1' && previewBackup.arrival_iso
+  );
+  const isPreviewLeg2 = Boolean(
+    previewBackup && previewBackup.category === 'LATER_LEG2_CONNECTION' && previewBackup.departure_iso
+  );
   const isPreviewActive = isPreviewLeg1 || isPreviewLeg2;
 
   const shownScheduledArrivalIso = isPreviewLeg1
@@ -120,7 +147,9 @@ export function VerdictAndTimeline({
   const shownExpectedArrivalIso = isPreviewLeg1
     ? addMinutesIso(shownScheduledArrivalIso, shownDelayMin)
     : prediction.predicted_arrival_p50_iso;
-  const shownConnLabel = isPreviewLeg2 ? previewBackup!.title.replace(/^Rebook Leg 2 ->\s*/i, '') : risk.connection_label;
+  const shownConnLabel = isPreviewLeg2
+    ? previewBackup!.title.replace(/^Rebook Leg 2 ->\s*/i, '')
+    : risk.connection_label;
   const shownConnDepIso = isPreviewLeg2 ? previewBackup!.departure_iso! : risk.connection_departure_iso;
 
   const shownSlackMin = (() => {
@@ -145,21 +174,37 @@ export function VerdictAndTimeline({
   const shownCritical = shownRiskLevel === 'CRITICAL';
   const shownRisky = shownRiskLevel === 'AT_RISK';
 
-  // Build warm Family / WhatsApp Update message (Idea #6)
+  // Build warm Family / WhatsApp Update message in English OR natural Hindi
   const buildFamilyUpdateText = (): string => {
     const topAlt = previewBackup || alternatives[0];
+    if (isHi) {
+      const delayPart =
+        prediction.total_p50_min >= 15
+          ? `कोहरे की वजह से लगभग ${formatDuration(prediction.total_p50_min, 'hi')} लेट होने की संभावना है (${transferCity} पहुँचने का अनुमान: ${formatClockTime(prediction.predicted_arrival_p50_iso, 'hi')})`
+          : `लगभग समय पर पहुँचने की उम्मीद है`;
+
+      if (isCritical || isRisky) {
+        const swapPart = topAlt
+          ? ` इसलिए हम पहले से ही "${topAlt.title}" लेने की सोच रहे हैं ताकि ${formatClockTime(risk.connection_departure_iso, 'hi')} वाला कनेक्शन न छूटे।`
+          : ` इसलिए हम ${transferCity} पर ${formatClockTime(risk.connection_departure_iso, 'hi')} वाले कनेक्शन के लिए दूसरा विकल्प देख रहे हैं।`;
+        return `नमस्ते! यात्रा अपडेट (कोहरा ऐप): मेरी ट्रेन ${prediction.train_number} ${prediction.train_name} ${delayPart}।${swapPart}`;
+      }
+      return `नमस्ते! यात्रा अपडेट (कोहरा ऐप): मेरी ट्रेन ${prediction.train_number} ${prediction.train_name} ${delayPart}। ${transferCity} पर ${formatClockTime(risk.connection_departure_iso, 'hi')} वाला आगे का कनेक्शन सुरक्षित लग रहा है।`;
+    }
+
     const delayPart =
       prediction.total_p50_min >= 15
         ? `likely ~${formatDuration(prediction.total_p50_min)} late in winter fog (expected around ${formatClockTime(prediction.predicted_arrival_p50_iso)})`
         : `expected mostly on time`;
 
     if (isCritical || isRisky) {
-      const backupNote = topAlt
-        ? ` Planning to switch to "${topAlt.title}" instead so I don't miss my onward trip.`
-        : '';
-      return `Hi! Quick travel update from Kohra: My train ${prediction.train_number} ${prediction.train_name} to ${transferCity} is ${delayPart}, so I may miss ${risk.connection_label} (${formatClockTime(risk.connection_departure_iso)}).${backupNote}`;
+      const swapPart = topAlt
+        ? ` Switching/planning "${topAlt.title}" so I don't miss my ${formatClockTime(risk.connection_departure_iso)} connection at ${transferCity}.`
+        : ` Keeping a backup plan ready for my ${formatClockTime(risk.connection_departure_iso)} connection at ${transferCity}.`;
+      return `Winter travel update via Kohra: Train ${prediction.train_number} ${prediction.train_name} is ${delayPart}.${swapPart}`;
     }
-    return `Hi! Quick travel update from Kohra: My train ${prediction.train_number} ${prediction.train_name} to ${transferCity} is ${delayPart}, and my connection (${risk.connection_label} at ${formatClockTime(risk.connection_departure_iso)}) looks safe!`;
+
+    return `Winter travel update via Kohra: Train ${prediction.train_number} ${prediction.train_name} is ${delayPart}. My ${formatClockTime(risk.connection_departure_iso)} connection at ${transferCity} looks comfortable!`;
   };
 
   const handleCopyFamilyUpdate = async () => {
@@ -173,7 +218,6 @@ export function VerdictAndTimeline({
   };
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(buildFamilyUpdateText())}`;
-
   const cardTint = isCritical ? '#FFF7F8' : isRisky ? '#FFFDF5' : '#F4FDF9';
 
   return (
@@ -193,16 +237,15 @@ export function VerdictAndTimeline({
       flush
     >
       <section className="overflow-hidden">
-      {/* Idea #8: Leave Home or Wait? Smart Action Strip */}
+      {/* Before You Leave Home Action Strip */}
       <div
         className={`flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs font-bold ${bannerTheme.leaveBanner}`}
       >
         <span className="inline-flex items-center gap-2">
           <Home className="h-3.5 w-3.5" />
-          Before you leave home: {bannerTheme.leaveText}
+          {t('Before you leave home:', 'घर से निकलने से पहले:')} {bannerTheme.leaveText}
         </span>
         <div className="flex items-center gap-2">
-          {/* Idea #6: Share with Family / WhatsApp */}
           <StarBorder
             as="a"
             href={whatsappUrl}
@@ -223,7 +266,7 @@ export function VerdictAndTimeline({
             className="px-3 py-1 text-[11px] font-semibold backdrop-blur-sm"
           >
             <MessageCircle className="h-3.5 w-3.5" />
-            Share on WhatsApp
+            {t('Share on WhatsApp', 'WhatsApp पर भेजें')}
           </StarBorder>
           <StarBorder
             type="button"
@@ -243,13 +286,15 @@ export function VerdictAndTimeline({
             className="px-3 py-1 text-[11px] font-semibold backdrop-blur-sm"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? 'Copied!' : 'Copy Family Update'}
+            {copied
+              ? t('Copied!', 'कॉपी हो गया!')
+              : t('Copy Family Update', 'परिवार के लिए कॉपी करें')}
           </StarBorder>
         </div>
       </div>
 
       <div className="space-y-5 p-5 sm:p-7">
-        {/* Top verdict + Frosted Window Graphic (Idea #3) */}
+        {/* Top verdict + Frosted Window Graphic */}
         <div className="grid items-center gap-5 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="flex items-start gap-3.5">
@@ -262,10 +307,16 @@ export function VerdictAndTimeline({
                     className={`rounded-full px-3 py-0.5 text-xs font-bold tracking-wide ${bannerTheme.pill}`}
                   >
                     {isCritical
-                      ? `${risk.miss_probability_pct}% chance of missing`
+                      ? t(
+                          `${risk.miss_probability_pct}% chance of missing`,
+                          `${risk.miss_probability_pct}% छूटने की संभावना`
+                        )
                       : isRisky
-                        ? `${risk.miss_probability_pct}% miss risk`
-                        : 'Safe Connection'}
+                        ? t(
+                            `${risk.miss_probability_pct}% miss risk`,
+                            `${risk.miss_probability_pct}% छूटने का जोखिम`
+                          )
+                        : t('Safe connection', 'कनेक्शन सुरक्षित')}
                   </span>
                   <span className="text-xs font-medium text-slate-500">
                     {prediction.train_number} · {prediction.train_name}
@@ -274,34 +325,36 @@ export function VerdictAndTimeline({
                 <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                   {bannerTheme.verdictTitle}
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">{bannerTheme.verdictSub}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {bannerTheme.verdictSub}
+                </p>
               </div>
             </div>
 
-            {/* Expected Delay Pill */}
-            <div className="mt-4 inline-flex flex-wrap items-center gap-3 rounded-xl border border-slate-200/80 bg-white/95 px-4 py-2.5">
+            {/* Clean expected delay readout */}
+            <div className="mt-4 inline-flex flex-wrap items-center gap-3 rounded-xl border border-slate-200/80 bg-white/95 px-4 py-2.5 shadow-sm">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                  Expected fog delay
+                  {t('Expected fog delay', 'कोहरे से संभावित देरी')}
                 </div>
                 <div className="text-xl font-extrabold text-slate-900">
                   {prediction.total_p50_min >= 10
-                    ? `~${formatDuration(prediction.total_p50_min)}`
-                    : 'On time'}
+                    ? `~${formatDuration(prediction.total_p50_min, lang)}`
+                    : t('On time', 'समय पर')}
                 </div>
               </div>
               {prediction.total_p85_min > prediction.total_p50_min + 15 && (
                 <div className="border-l border-slate-200 pl-3 text-xs text-slate-500">
-                  In heavier fog, could reach{' '}
+                  {t('In heavier fog, could reach', 'अधिक कोहरे में बढ़कर हो सकती है')}{' '}
                   <strong className="text-slate-800">
-                    {formatDuration(prediction.total_p85_min)}
+                    {formatDuration(prediction.total_p85_min, lang)}
                   </strong>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Idea #3: Look Out the Train Window */}
+          {/* Photorealistic Look Out the Train Window */}
           <div className="lg:col-span-5">
             <FogWindowGraphic
               visibilityM={prediction.min_route_visibility_m}
@@ -310,7 +363,7 @@ export function VerdictAndTimeline({
           </div>
         </div>
 
-        {/* Idea #4: Animated Train vs. Fog Journey Track */}
+        {/* Animated Indian Railways Train vs. Fog Track */}
         <JourneyTrackAnimation
           prediction={prediction}
           risk={risk}
@@ -319,7 +372,7 @@ export function VerdictAndTimeline({
           onClearPreview={onClearPreview}
         />
 
-        {/* Clear Human Arrival vs. Connection Cards (updates live when previewing a backup!) */}
+        {/* Clear Chronological Arrival vs. Connection Cards */}
         <div
           className={`rounded-xl border p-4 transition-colors sm:p-5 ${
             isPreviewActive
@@ -330,26 +383,34 @@ export function VerdictAndTimeline({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-sky-600" />
-              At {transferCity} ({prediction.alighting_station})
+              {t(`At ${transferCity}`, `${transferCity} पर`)} ({prediction.alighting_station})
               {isPreviewActive && (
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                  Backup preview
+                  {t('Backup preview', 'बैकअप प्रीव्यू')}
                 </span>
               )}
             </span>
             <span>
               {shownRawGapMin <= 0 ? (
                 <span className="text-rose-600">
-                  Arrives ~{formatMinutesExact(Math.abs(shownRawGapMin))} after your connection leaves
+                  {t(
+                    `Arrives ~${formatMinutesExact(Math.abs(shownRawGapMin), lang)} after your connection leaves`,
+                    `कनेक्शन छूटने के ~${formatMinutesExact(Math.abs(shownRawGapMin), lang)} बाद पहुँचेगी`
+                  )}
                 </span>
               ) : shownMissedByMin > 0 ? (
                 <span className="text-rose-600">
-                  Only ~{formatMinutesExact(shownRawGapMin)} left (needs {risk.min_transfer_required_min} min — {formatMinutesExact(shownMissedByMin)} short)
+                  {t(
+                    `Only ~${formatMinutesExact(shownRawGapMin, lang)} left (needs ${risk.min_transfer_required_min} min — ${formatMinutesExact(shownMissedByMin, lang)} short)`,
+                    `सिर्फ़ ~${formatMinutesExact(shownRawGapMin, lang)} बचे (${risk.min_transfer_required_min} मिनट चाहिए — ${formatMinutesExact(shownMissedByMin, lang)} कम)`
+                  )}
                 </span>
               ) : (
                 <span className="text-emerald-700">
-                  ~{formatMinutesExact(shownSlackMin)} comfortable margin left
-                  {isPreviewActive ? ' with backup' : ''}
+                  {t(
+                    `~${formatMinutesExact(shownSlackMin, lang)} comfortable margin left${isPreviewActive ? ' with backup' : ''}`,
+                    `${isPreviewActive ? 'बैकअप के साथ ' : ''}~${formatMinutesExact(shownSlackMin, lang)} का आरामदायक समय बचेगा`
+                  )}
                 </span>
               )}
             </span>
@@ -359,22 +420,25 @@ export function VerdictAndTimeline({
             {/* 1. Scheduled Arrival */}
             <div className="rounded-xl bg-white/90 p-3.5 ring-1 ring-slate-200/70">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                1 · {isPreviewLeg1 ? 'Backup scheduled' : 'Scheduled arrival'}
+                1 ·{' '}
+                {isPreviewLeg1
+                  ? t('Backup scheduled', 'बैकअप निर्धारित')
+                  : t('Scheduled arrival', 'निर्धारित आगमन')}
               </div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-xl font-extrabold text-slate-800">
-                  {formatClockTime(shownScheduledArrivalIso)}
+                  {formatClockTime(shownScheduledArrivalIso, lang)}
                 </span>
                 <span className="text-xs font-medium text-slate-500">
-                  {formatFriendlyDateTime(shownScheduledArrivalIso).split('·')[1]?.trim()}
+                  {formatFriendlyDateTime(shownScheduledArrivalIso, lang).split('·')[1]?.trim()}
                 </span>
               </div>
               <div className="mt-1 text-[11px] text-slate-400">
-                Timetable arrival at {transferCity}
+                {t(`Timetable arrival at ${transferCity}`, `${transferCity} का तय समय`)}
               </div>
             </div>
 
-            {/* 2. Expected Arrival in Fog (right next to Scheduled so shift is instant!) */}
+            {/* 2. Expected Arrival in Fog */}
             <div
               className={`rounded-xl p-3.5 ring-1 transition-colors ${
                 shownCritical
@@ -389,7 +453,10 @@ export function VerdictAndTimeline({
                   shownCritical ? 'text-rose-700' : shownRisky ? 'text-amber-800' : 'text-emerald-700'
                 }`}
               >
-                2 · {isPreviewLeg1 ? 'Backup expected' : 'Expected in fog'}
+                2 ·{' '}
+                {isPreviewLeg1
+                  ? t('Backup expected', 'बैकअप संभावित')
+                  : t('Expected in fog', 'कोहरे में अनुमानित')}
               </div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span
@@ -397,14 +464,14 @@ export function VerdictAndTimeline({
                     shownCritical ? 'text-rose-900' : shownRisky ? 'text-amber-950' : 'text-emerald-900'
                   }`}
                 >
-                  {formatClockTime(shownExpectedArrivalIso)}
+                  {formatClockTime(shownExpectedArrivalIso, lang)}
                 </span>
                 <span
                   className={`text-xs font-medium ${
                     shownCritical ? 'text-rose-700/80' : shownRisky ? 'text-amber-800/80' : 'text-emerald-700/80'
                   }`}
                 >
-                  {formatFriendlyDateTime(shownExpectedArrivalIso).split('·')[1]?.trim()}
+                  {formatFriendlyDateTime(shownExpectedArrivalIso, lang).split('·')[1]?.trim()}
                 </span>
               </div>
               <div
@@ -417,32 +484,38 @@ export function VerdictAndTimeline({
                 }`}
               >
                 {shownDelayMin >= 10
-                  ? `About ${formatDuration(shownDelayMin)} late`
-                  : 'Expected right on time'}
+                  ? t(
+                      `About ${formatDuration(shownDelayMin, lang)} late`,
+                      `लगभग ${formatDuration(shownDelayMin, lang)} लेट`
+                    )
+                  : t('Expected right on time', 'लगभग समय पर पहुँचने की उम्मीद')}
               </div>
             </div>
 
-            {/* 3. Onward Connection Leaves (with explicit date so next-day is crystal clear!) */}
+            {/* 3. Onward Connection Leaves */}
             <div className="rounded-xl bg-sky-50/80 p-3.5 ring-1 ring-sky-200/80">
               <div className="truncate text-[11px] font-semibold uppercase tracking-wide text-sky-700">
-                3 · {shownConnLabel} leaves
+                3 · {shownConnLabel} {t('leaves', 'छूटने का समय')}
               </div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-xl font-extrabold text-sky-950">
-                  {formatClockTime(shownConnDepIso)}
+                  {formatClockTime(shownConnDepIso, lang)}
                 </span>
                 <span className="text-xs font-semibold text-sky-800">
-                  {formatFriendlyDateTime(shownConnDepIso).split('·')[1]?.trim()}
+                  {formatFriendlyDateTime(shownConnDepIso, lang).split('·')[1]?.trim()}
                 </span>
               </div>
               <div className="mt-1 text-[11px] text-sky-700/85">
-                Needs {risk.min_transfer_required_min} min transfer buffer
+                {t(
+                  `Needs ${risk.min_transfer_required_min} min transfer buffer`,
+                  `ट्रांसफ़र के लिए ${risk.min_transfer_required_min} मिनट आवश्यक`
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Visual Incoming Rake Domino Chain: Today's Live Status -> Turnaround -> Tomorrow's Fog -> Connection */}
+        {/* Visual Incoming Rake Domino Chain */}
         <IncomingRakeDominoChain
           prediction={prediction}
           risk={risk}

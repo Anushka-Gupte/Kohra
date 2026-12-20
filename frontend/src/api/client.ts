@@ -72,7 +72,7 @@ export function analyzeJourneyApi(payload: AnalyzeRequest): Promise<JourneyAnaly
 }
 
 export function createWatchedJourneyApi(
-  payload: AnalyzeRequest & { email: string }
+  payload: AnalyzeRequest & { email: string; language?: 'en' | 'hi' }
 ): Promise<WatchCreateResponse> {
   return requestJson<WatchCreateResponse>('/api/watch', {
     method: 'POST',
@@ -115,7 +115,8 @@ export function sendPreviewAlertApi(
 export function fetchTravelAdviceApi(
   analysis: JourneyAnalysisReport,
   stationNames: Record<string, string>,
-  question?: string
+  question?: string,
+  language: 'en' | 'hi' = 'en'
 ): Promise<AdvisorResponse> {
   return requestJson<AdvisorResponse>('/api/advise', {
     method: 'POST',
@@ -123,6 +124,7 @@ export function fetchTravelAdviceApi(
       analysis,
       station_names: stationNames,
       question: question?.trim() || undefined,
+      language,
     }),
   });
 }

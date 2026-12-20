@@ -281,6 +281,60 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
         self.assertEqual(del_resp["statusCode"], 200)
         self.assertEqual(len(fake_sched.deleted), 3)
 
+    def test_hindi_watchlist_publishes_hindi_sns_email_with_ascii_subject(self) -> None:
+        rt, fake_sns, _ = self._make_runtime()
+        travel_dt = datetime.now(IST) + timedelta(days=2)
+        travel_date = travel_dt.strftime("%Y-%m-%d")
+        conn_dep = (travel_dt + timedelta(days=1)).strftime("%Y-%m-%dT09:15")
+
+        create_resp = watchlist_handler(
+            {
+                "requestContext": {"http": {"method": "POST"}},
+                "headers": {"X-Kohra-Client-Id": "client-hindi-1"},
+                "body": json.dumps(
+                    {
+                        "email": "yatri@example.com",
+                        "language": "hi",
+                        "train_number": "12418",
+                        "boarding_station": "NDLS",
+                        "alighting_station": "PRYJ",
+                        "travel_date": travel_date,
+                        "scenario_override": "SEVERE_FOG_WAVE",
+                        "connection": {
+                            "mode": "TRAIN",
+                            "departure_iso": conn_dep,
+                            "label": "15003 Chauri Chaura Express",
+                            "train_number": "15003",
+                            "destination_station": "BSB",
+                        },
+                    }
+                ),
+            },
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(create_resp["statusCode"], 201)
+        journey_id = json.loads(create_resp["body"])["journey"]["journey_id"]
+
+        trig_resp = watcher_handler(
+            {
+                "requestContext": {"http": {"method": "POST"}},
+                "headers": {"X-Kohra-Client-Id": "client-hindi-1"},
+                "body": json.dumps({"journey_id": journey_id, "scenario_override": "SEVERE_FOG_WAVE"}),
+            },
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(trig_resp["statusCode"], 200)
+        self.assertEqual(len(fake_sns.published), 1)
+        subject = fake_sns.published[0]["Subject"]
+        body = fake_sns.published[0]["Message"]
+        # Amazon SNS requires strictly ASCII Subject (<100 chars) while Message supports full UTF-8 Hindi
+        self.assertTrue(subject.isascii())
+        self.assertLess(len(subject), 100)
+        self.assertIn("घर से निकलने से पहले", body)
+        self.assertIn("इसके बजाय क्या विकल्प लें", body)
+
     def test_weather_ingestor_runs_with_zero_railradar_calls(self) -> None:
         rt, _, _ = self._make_runtime()
         # Inject offline stub HTTP client into weather_client so test never touches network

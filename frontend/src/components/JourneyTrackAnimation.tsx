@@ -1,4 +1,5 @@
 import { RotateCcw, Sparkles } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { AlternativeOption, ConnectionRisk, DelayPrediction, Station } from '../types';
 import { formatClockTime, formatDuration, stationName } from '../utils/format';
 import StarBorder from './StarBorder';
@@ -21,17 +22,19 @@ export function JourneyTrackAnimation({
   previewBackup,
   onClearPreview,
 }: Props) {
+  const { lang, isHi, t } = useLanguage();
   const isBackup = Boolean(previewBackup);
-  const startCity = stationName(prediction.boarding_station, stationsByCode);
-  const endCity = stationName(prediction.alighting_station, stationsByCode);
+  const startCity = stationName(prediction.boarding_station, stationsByCode, lang);
+  const endCity = stationName(prediction.alighting_station, stationsByCode, lang);
 
   const midStop =
     prediction.stop_fog_trace.length >= 3
       ? stationName(
           prediction.stop_fog_trace[Math.floor(prediction.stop_fog_trace.length / 2)].station,
-          stationsByCode
+          stationsByCode,
+          lang
         )
-      : 'Fog Zone';
+      : t('Fog Zone', 'कोहरा क्षेत्र');
 
   const activeRisk = isBackup ? previewBackup!.new_risk_level : risk.risk_level;
   const isSlowed = !isBackup && prediction.total_p50_min >= 45;
@@ -120,13 +123,13 @@ export function JourneyTrackAnimation({
             <>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 ring-1 ring-emerald-200/80">
                 <Sparkles className="h-3 w-3" />
-                Previewing Backup
+                {t('Previewing Backup', 'विकल्प का प्रीव्यू')}
               </span>
               <span className="text-slate-900">{previewBackup?.title}</span>
             </>
           ) : (
             <span>
-              Route Preview · {prediction.train_number} {prediction.train_name}
+              {t('Route Preview', 'रूट प्रीव्यू')} · {prediction.train_number} {prediction.train_name}
             </span>
           )}
         </div>
@@ -150,13 +153,16 @@ export function JourneyTrackAnimation({
             className="px-3 py-1 text-[11px] font-semibold"
           >
             <RotateCcw className="h-3 w-3" />
-            Back to original train
+            {t('Back to original train', 'मूल ट्रेन पर वापस जाएं')}
           </StarBorder>
         ) : (
           <span className="text-[11px] font-medium text-slate-500">
             {isSlowed
-              ? `Slows through winter fog near ${midStop} (~${formatDuration(activeDelay)} delay)`
-              : 'Smooth run toward your transfer station'}
+              ? t(
+                  `Slows through winter fog near ${midStop} (~${formatDuration(activeDelay, lang)} delay)`,
+                  `${midStop} के पास घने कोहरे में धीमी (~${formatDuration(activeDelay, lang)} देरी)`
+                )
+              : t('Smooth run toward your transfer station', 'ट्रांसफर स्टेशन की ओर सुचारु यात्रा')}
           </span>
         )}
       </div>
@@ -209,13 +215,16 @@ export function JourneyTrackAnimation({
 
         {/* Status / Fog Caption cleanly centered at top */}
         {showFogPocket && (
-          <text x="262" y="16" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">
-            Dense Fog Zone · {midStop}
+          <text x="256" y="16" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#475569">
+            {t(`Dense Fog Zone · ${midStop}`, `घना कोहरा क्षेत्र · ${midStop}`)}
           </text>
         )}
         {isBackup && (
-          <text x="262" y="16" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#047857">
-            Clearer Daylight Window · Reaches Before Your Connection
+          <text x="256" y="16" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#047857">
+            {t(
+              'Clearer Daylight Window · Reaches Before Your Connection',
+              'साफ़ दिन का समय · आपके कनेक्शन से पहले पहुंचती है'
+            )}
           </text>
         )}
 
@@ -353,11 +362,11 @@ export function JourneyTrackAnimation({
         )}
 
         {/* Onward Connection Departure Marker — cleanly above overhead wire */}
-        <g transform="translate(466, 2)">
+        <g transform={isHi ? 'translate(444, 2)' : 'translate(466, 2)'}>
           <line
-            x1="42"
+            x1={isHi ? 64 : 42}
             y1="21"
-            x2="42"
+            x2={isHi ? 64 : 42}
             y2="67"
             stroke={statusColor}
             strokeWidth="1.5"
@@ -367,7 +376,7 @@ export function JourneyTrackAnimation({
           <rect
             x="0"
             y="1"
-            width="84"
+            width={isHi ? 108 : 84}
             height="20"
             rx="10"
             fill={statusSoftBg}
@@ -376,14 +385,17 @@ export function JourneyTrackAnimation({
           />
           <circle cx="11" cy="11" r="3" fill={statusColor} />
           <text
-            x="48"
+            x={isHi ? 59 : 48}
             y="14.5"
             textAnchor="middle"
-            fontSize="9.5"
+            fontSize={isHi ? '8.6' : '9.5'}
             fontWeight="700"
             fill={statusColor}
           >
-            Dep {formatClockTime(risk.connection_departure_iso)}
+            {t(
+              `Dep ${formatClockTime(risk.connection_departure_iso, lang)}`,
+              `प्रस्थान ${formatClockTime(risk.connection_departure_iso, lang)}`
+            )}
           </text>
         </g>
 
@@ -410,7 +422,8 @@ export function JourneyTrackAnimation({
             {formatClockTime(
               isBackup && previewBackup?.departure_iso
                 ? previewBackup.departure_iso
-                : prediction.scheduled_departure_iso
+                : prediction.scheduled_departure_iso,
+              lang
             )}
           </div>
         </div>
@@ -422,13 +435,13 @@ export function JourneyTrackAnimation({
           <div className="mt-0.5 text-[11px] font-bold" style={{ color: statusColor }}>
             {isBackup
               ? activeRisk === 'SAFE'
-                ? 'Makes connection!'
-                : 'Tighter margin'
+                ? t('Makes connection!', 'कनेक्शन मिल जाएगा!')
+                : t('Tighter margin', 'कम अंतर')
               : activeRisk === 'CRITICAL'
-                ? 'Likely missed'
+                ? t('Likely missed', 'छूटने की संभावना')
                 : activeRisk === 'AT_RISK'
-                  ? 'Very tight'
-                  : 'Arrives safely'}
+                  ? t('Very tight', 'काफी कम समय')
+                  : t('Arrives safely', 'सुरक्षित पहुंचेगी')}
           </div>
         </div>
       </div>

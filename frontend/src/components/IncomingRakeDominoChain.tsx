@@ -1,5 +1,6 @@
 import { ArrowRight, CloudFog, Flag, RefreshCw, TrainFront } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { ConnectionRisk, DelayPrediction, Station } from '../types';
 import { formatDuration, stationName } from '../utils/format';
 
@@ -55,7 +56,8 @@ export function IncomingRakeDominoChain({
   stationsByCode,
   worstCity,
 }: Props) {
-  const boardCity = stationName(prediction.boarding_station, stationsByCode);
+  const { lang, t } = useLanguage();
+  const boardCity = stationName(prediction.boarding_station, stationsByCode, lang);
   const incomingNum = prediction.incoming_train_number;
   const incomingDelay = Math.max(0, Math.round(prediction.incoming_delay_min));
   const spillover = Math.max(0, Math.round(prediction.origin_spillover_min));
@@ -91,51 +93,77 @@ export function IncomingRakeDominoChain({
 
   const steps: DominoStep[] = [
     {
-      tag: 'TODAY',
-      title: incomingNum ? `Incoming Train ${incomingNum}` : 'Fresh Origin Coaches',
+      tag: t('TODAY', 'आज'),
+      title: incomingNum
+        ? t(`Incoming Train ${incomingNum}`, `आने वाली ट्रेन ${incomingNum}`)
+        : t('Fresh Origin Coaches', 'ताज़ा डिब्बे तैयार'),
       metric: isFresh
-        ? 'Ready at yard'
+        ? t('Ready at yard', 'यार्ड में तैयार')
         : incomingDelay >= 10
-          ? `~${formatDuration(incomingDelay)} late now`
-          : 'Running on time',
+          ? t(`~${formatDuration(incomingDelay, lang)} late now`, `अभी ~${formatDuration(incomingDelay, lang)} लेट`)
+          : t('Running on time', 'समय पर चल रही है'),
       detail: incomingNum
-        ? `Same coaches turn around at ${boardCity}`
-        : `No late incoming train linked at ${boardCity}`,
+        ? t(
+            `Same coaches turn around at ${boardCity}`,
+            `यही डिब्बे ${boardCity} से वापस चलेंगे`
+          )
+        : t(
+            `No late incoming train linked at ${boardCity}`,
+            `${boardCity} से सीधे फ्रेश रेक चलेगा`
+          ),
       tone: step1Tone,
       icon: TrainFront,
     },
     {
-      tag: 'TURNAROUND',
-      title: `At ${boardCity}`,
-      metric: spillover >= 15 ? `+${formatDuration(spillover)} carried over` : 'Starts on schedule',
+      tag: t('TURNAROUND', 'टर्नअराउंड'),
+      title: t(`At ${boardCity}`, `${boardCity} स्टेशन पर`),
+      metric:
+        spillover >= 15
+          ? t(`+${formatDuration(spillover, lang)} carried over`, `+${formatDuration(spillover, lang)} आगे की देरी`)
+          : t('Starts on schedule', 'समय पर प्रस्थान'),
       detail:
         spillover >= 15
-          ? 'Inherited delay after cleaning & turnaround'
-          : 'Turnaround buffer absorbs today’s status',
+          ? t(
+              'Inherited delay after cleaning & turnaround',
+              'सफाई व तैयारी के बाद बची हुई शुरुआती देरी'
+            )
+          : t(
+              'Turnaround buffer absorbs today’s status',
+              'तैयारी का समय आज की देरी को कवर कर लेगा'
+            ),
       tone: step2Tone,
       icon: RefreshCw,
     },
     {
-      tag: 'TOMORROW',
-      title: `Fog near ${worstCity}`,
-      metric: enRouteFogAdded >= 10 ? `+~${formatDuration(enRouteFogAdded)} in fog` : 'Minimal fog delay',
-      detail: `Lowest route visibility ~${minVis}m`,
+      tag: t('TOMORROW', 'कल का कोहरा'),
+      title: t(`Fog near ${worstCity}`, `${worstCity} के पास कोहरा`),
+      metric:
+        enRouteFogAdded >= 10
+          ? t(`+~${formatDuration(enRouteFogAdded, lang)} in fog`, `+~${formatDuration(enRouteFogAdded, lang)} कोहरे से`)
+          : t('Minimal fog delay', 'कोहरे का कम असर'),
+      detail: t(
+        `Lowest route visibility ~${minVis}m`,
+        `सबसे कम दृश्यता ~${minVis} मीटर`
+      ),
       tone: step3Tone,
       icon: CloudFog,
     },
     {
-      tag: 'CONNECTION',
+      tag: t('CONNECTION', 'आगे का कनेक्शन'),
       title: risk.connection_label,
       metric:
         risk.risk_level === 'CRITICAL'
-          ? `${risk.miss_probability_pct}% likely missed`
+          ? t(`${risk.miss_probability_pct}% likely missed`, `${risk.miss_probability_pct}% छूटने का ख़तरा`)
           : risk.risk_level === 'AT_RISK'
-            ? `Tight · ${risk.miss_probability_pct}% risk`
-            : 'Safe to catch',
+            ? t(`Tight · ${risk.miss_probability_pct}% risk`, `कम समय · ${risk.miss_probability_pct}% जोखिम`)
+            : t('Safe to catch', 'आराम से पकड़ सकेंगे'),
       detail:
         totalDelay >= 10
-          ? `Total expected delay: ~${formatDuration(totalDelay)}`
-          : 'Expected mostly on time',
+          ? t(
+              `Total expected delay: ~${formatDuration(totalDelay, lang)}`,
+              `कुल संभावित देरी: ~${formatDuration(totalDelay, lang)}`
+            )
+          : t('Expected mostly on time', 'लगभग समय पर पहुँचने की उम्मीद'),
       tone: step4Tone,
       icon: Flag,
     },
@@ -143,27 +171,54 @@ export function IncomingRakeDominoChain({
 
   const headerPill =
     spillover >= 45
-      ? { text: `+${formatDuration(spillover)} ripple from today`, cls: 'bg-rose-50 text-rose-700 ring-rose-200/80' }
+      ? {
+          text: t(
+            `+${formatDuration(spillover, lang)} ripple from today`,
+            `आज की ट्रेन से +${formatDuration(spillover, lang)} असर`
+          ),
+          cls: 'bg-rose-50 text-rose-700 ring-rose-200/80',
+        }
       : spillover >= 15
-        ? { text: `+${formatDuration(spillover)} carryover delay`, cls: 'bg-amber-50 text-amber-800 ring-amber-200/80' }
-        : { text: 'No carryover delay from today', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' };
+        ? {
+            text: t(
+              `+${formatDuration(spillover, lang)} carryover delay`,
+              `+${formatDuration(spillover, lang)} शुरुआती देरी`
+            ),
+            cls: 'bg-amber-50 text-amber-800 ring-amber-200/80',
+          }
+        : {
+            text: t('No carryover delay from today', 'आज की ट्रेन से कोई अतिरिक्त देरी नहीं'),
+            cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
+          };
 
   const summarySentence =
     spillover >= 15 && incomingNum
-      ? `Because incoming train ${incomingNum} is running ~${formatDuration(incomingDelay)} late today, tomorrow’s ${prediction.train_number} inherits ~${formatDuration(spillover)} before even entering morning fog near ${worstCity}.`
+      ? t(
+          `Because incoming train ${incomingNum} is running ~${formatDuration(incomingDelay, lang)} late today, tomorrow’s ${prediction.train_number} inherits ~${formatDuration(spillover, lang)} before even entering morning fog near ${worstCity}.`,
+          `आज आने वाली ट्रेन ${incomingNum} लगभग ${formatDuration(incomingDelay, lang)} लेट है, इसलिए कल की ${prediction.train_number} को ${worstCity} के सुबह के कोहरे से पहले ही ~${formatDuration(spillover, lang)} की शुरुआती देरी मिल सकती है।`
+        )
       : incomingNum
-        ? `Incoming train ${incomingNum} isn’t adding departure delay at ${boardCity} — tomorrow’s arrival mainly depends on winter visibility (~${minVis}m) near ${worstCity}.`
-        : `${prediction.train_number} starts with fresh coaches at ${boardCity}, so tomorrow’s timing depends mainly on route fog (~${minVis}m) near ${worstCity}.`;
+        ? t(
+            `Incoming train ${incomingNum} isn’t adding departure delay at ${boardCity} — tomorrow’s arrival mainly depends on winter visibility (~${minVis}m) near ${worstCity}.`,
+            `आने वाली ट्रेन ${incomingNum} की वजह से ${boardCity} से चलने में कोई बड़ी देरी नहीं है — कल का समय मुख्य रूप से ${worstCity} के पास कोहरे (~${minVis} मीटर दृश्यता) पर निर्भर करेगा।`
+          )
+        : t(
+            `${prediction.train_number} starts with fresh coaches at ${boardCity}, so tomorrow’s timing depends mainly on route fog (~${minVis}m) near ${worstCity}.`,
+            `${prediction.train_number} ${boardCity} से ताज़ा डिब्बों के साथ चलती है, इसलिए कल का समय मुख्य रूप से ${worstCity} के पास कोहरे (~${minVis} मीटर) पर निर्भर करेगा।`
+          );
 
   return (
     <div className="rounded-xl border border-[#4A749C]/22 bg-white/88 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-sm sm:p-5">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wide text-[#0C4A6E]">
-            Today → Tomorrow Delay Ripple
+            {t('Today → Tomorrow Delay Ripple', 'आज से कल की देरी की कड़ी')}
           </h4>
           <p className="mt-0.5 text-xs text-slate-500">
-            How today’s live incoming train status carries into tomorrow’s connection
+            {t(
+              'How today’s live incoming train status carries into tomorrow’s connection',
+              'आज की लाइव ट्रेन स्थिति कल आपके कनेक्शन पर कैसे असर डालती है'
+            )}
           </p>
         </div>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${headerPill.cls}`}>
@@ -180,7 +235,7 @@ export function IncomingRakeDominoChain({
 
           return (
             <motion.div
-              key={step.tag}
+              key={`${step.tag}-${index}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -224,7 +279,7 @@ export function IncomingRakeDominoChain({
         })}
       </div>
 
-      {/* Plain-English Takeaway Line */}
+      {/* Plain-English / Plain-Hindi Takeaway Line */}
       <p className="mt-3 rounded-lg bg-[#F4F9FF]/90 px-3 py-2 text-xs leading-relaxed text-slate-600 ring-1 ring-sky-100">
         {summarySentence}
       </p>
