@@ -159,6 +159,7 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
 
         create_event = {
             "requestContext": {"http": {"method": "POST"}},
+            "headers": {"X-Kohra-Client-Id": "client-owner-12345"},
             "body": json.dumps(
                 {
                     "email": "Traveler@Example.com",
@@ -181,6 +182,9 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
         self.assertEqual(create_resp["statusCode"], 201)
         created = json.loads(create_resp["body"])
         journey_id = created["journey"]["journey_id"]
+        self.assertEqual(created["journey"]["email"], "t***r@example.com")
+        self.assertNotIn("owner_id", created["journey"])
+        self.assertEqual(create_resp["headers"]["X-Content-Type-Options"], "nosniff")
 
         # Verify SNS email subscription includes per-recipient FilterPolicy
         self.assertEqual(len(fake_sns.subscriptions), 1)
@@ -193,22 +197,56 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
         self.assertEqual(fake_sched.created[0]["ActionAfterCompletion"], "DELETE")
         self.assertEqual(fake_sched.created[0]["ScheduleExpressionTimezone"], "Asia/Kolkata")
 
-        # Verify GET /api/watch lists the journey
+        # Privacy check: anonymous GET /api/watch without owner header or email returns 0 journeys
+        anon_list = watchlist_handler(
+            {"requestContext": {"http": {"method": "GET"}}},
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(json.loads(anon_list["body"])["count"], 0)
+
+        # Verify GET /api/watch with owner client header lists only their journey (with masked email)
         list_resp = watchlist_handler(
             {
                 "requestContext": {"http": {"method": "GET"}},
-                "queryStringParameters": {"email": "traveler@example.com"},
+                "headers": {"X-Kohra-Client-Id": "client-owner-12345"},
             },
             None,
             runtime=rt,
         )
         self.assertEqual(list_resp["statusCode"], 200)
-        self.assertEqual(json.loads(list_resp["body"])["count"], 1)
+        listed = json.loads(list_resp["body"])
+        self.assertEqual(listed["count"], 1)
+        self.assertEqual(listed["journeys"][0]["email"], "t***r@example.com")
 
-        # Trigger JourneyWatcherFn via POST /api/demo/trigger-check -> must publish SNS alert!
+        # Privacy check: another client cannot trigger or delete someone else's watched journey
+        bad_trig = watcher_handler(
+            {
+                "requestContext": {"http": {"method": "POST"}},
+                "headers": {"X-Kohra-Client-Id": "client-stranger-999"},
+                "body": json.dumps({"journey_id": journey_id}),
+            },
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(bad_trig["statusCode"], 403)
+
+        bad_del = watchlist_handler(
+            {
+                "requestContext": {"http": {"method": "DELETE"}},
+                "headers": {"X-Kohra-Client-Id": "client-stranger-999"},
+                "pathParameters": {"journey_id": journey_id},
+            },
+            None,
+            runtime=rt,
+        )
+        self.assertEqual(bad_del["statusCode"], 403)
+
+        # Trigger JourneyWatcherFn via POST /api/demo/trigger-check as owner -> must publish SNS alert!
         trigger_resp = watcher_handler(
             {
                 "requestContext": {"http": {"method": "POST"}},
+                "headers": {"X-Kohra-Client-Id": "client-owner-12345"},
                 "body": json.dumps(
                     {
                         "journey_id": journey_id,
@@ -230,10 +268,11 @@ class TestPhase3LambdaHandlers(unittest.TestCase):
         )
         self.assertIn("WHAT TO TAKE INSTEAD", fake_sns.published[0]["Message"])
 
-        # Delete journey -> must remove EventBridge schedules
+        # Delete journey as owner -> must remove EventBridge schedules
         del_resp = watchlist_handler(
             {
                 "requestContext": {"http": {"method": "DELETE"}},
+                "headers": {"X-Kohra-Client-Id": "client-owner-12345"},
                 "pathParameters": {"journey_id": journey_id},
             },
             None,

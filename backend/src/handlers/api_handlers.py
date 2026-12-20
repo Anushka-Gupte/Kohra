@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import re
 import uuid
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
@@ -13,34 +15,43 @@ from handlers.http_utils import (
     KohraRuntime,
     build_runtime,
     error_response,
+    extract_client_id,
     json_response,
     parse_json_body,
+    sanitize_journey_for_client,
 )
 
+LOGGER = logging.getLogger(__name__)
 IST = timezone(timedelta(hours=5, minutes=30))
+EMAIL_RE = re.compile(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$")
+STATION_RE = re.compile(r"^[A-Z0-9]{2,6}$")
+ALLOWED_MODES = {"TRAIN", "FLIGHT", "BUS", "CUSTOM"}
 
 
 def _build_connection_spec(raw_conn: dict[str, Any]) -> ConnectionSpec:
     mode = str(raw_conn.get("mode", "TRAIN")).upper()
+    if mode not in ALLOWED_MODES:
+        raise ValueError(f"Unsupported connection mode '{mode}'.")
     departure_iso = str(raw_conn.get("departure_iso", "")).strip()
     if not departure_iso:
         raise ValueError("connection.departure_iso is required (YYYY-MM-DDTHH:MM).")
     # Validate timestamp format eagerly
     datetime.strptime(departure_iso, "%Y-%m-%dT%H:%M")
 
+    label = str(raw_conn.get("label") or f"Onward {mode.title()}").strip()[:100]
+    dest_raw = str(raw_conn["destination_station"]).strip().upper() if raw_conn.get("destination_station") else None
+    if dest_raw and not STATION_RE.match(dest_raw):
+        raise ValueError("destination_station must be a valid 2-6 character station code.")
+
     min_override = raw_conn.get("min_transfer_override_min")
     return ConnectionSpec(
         mode=mode,
         departure_iso=departure_iso,
-        label=str(raw_conn.get("label") or f"Onward {mode.title()}"),
+        label=label,
         train_number=(
-            str(raw_conn["train_number"]).strip() if raw_conn.get("train_number") else None
+            str(raw_conn["train_number"]).strip()[:10] if raw_conn.get("train_number") else None
         ),
-        destination_station=(
-            str(raw_conn["destination_station"]).strip().upper()
-            if raw_conn.get("destination_station")
-            else None
-        ),
+        destination_station=dest_raw,
         min_transfer_override_min=int(min_override) if min_override is not None else None,
     )
 
@@ -110,8 +121,9 @@ def train_lookup_handler(
         )
     except ValueError as exc:
         return error_response(404, str(exc))
-    except Exception as exc:
-        return error_response(502, "Could not fetch live train schedule right now.", str(exc))
+    except Exception:
+        LOGGER.exception("train_lookup_handler failed for train %s", train_number)
+        return error_response(502, "Could not fetch live train schedule right now. Please try again.")
 
 
 def corridors_status_handler(
@@ -221,8 +233,9 @@ def analyze_handler(
         return json_response(200, report.to_dict())
     except ValueError as exc:
         return error_response(400, "Invalid journey analysis request.", str(exc))
-    except Exception as exc:
-        return error_response(500, "Failed to analyze journey.", str(exc))
+    except Exception:
+        LOGGER.exception("analyze_handler unexpected failure")
+        return error_response(500, "Could not analyze this journey right now. Please try again.")
 
 
 def watchlist_handler(
@@ -232,6 +245,7 @@ def watchlist_handler(
 ) -> dict[str, Any]:
     """POST/GET/DELETE /api/watch — manage watched journeys, EventBridge schedules & SNS email."""
     rt = runtime or build_runtime()
+    client_id = extract_client_id(event)
     method = str(
         event.get("requestContext", {}).get("http", {}).get("method")
         or event.get("httpMethod")
@@ -241,8 +255,9 @@ def watchlist_handler(
     if method == "GET":
         params = event.get("queryStringParameters") or {}
         email = params.get("email")
-        journeys = rt.store.list_watched_journeys(email=email)
-        return json_response(200, {"count": len(journeys), "journeys": journeys})
+        journeys = rt.store.list_watched_journeys(email=email, owner_id=client_id)
+        safe_journeys = [sanitize_journey_for_client(j) for j in journeys]
+        return json_response(200, {"count": len(safe_journeys), "journeys": safe_journeys})
 
     if method == "DELETE":
         path_params = event.get("pathParameters") or {}
@@ -251,6 +266,9 @@ def watchlist_handler(
             return error_response(400, "journey_id path parameter is required.")
         existing = rt.store.get_watched_journey(journey_id)
         if existing:
+            owner = str(existing.get("owner_id") or "").strip()
+            if owner and owner != (client_id or ""):
+                return error_response(403, "You can only remove trips watched from this device.")
             sched_names = [
                 s["schedule_name"]
                 for s in existing.get("schedules", [])
@@ -263,6 +281,7 @@ def watchlist_handler(
     if method == "POST":
         try:
             body = parse_json_body(event)
+            client_id = client_id or extract_client_id(event, body)
             email = str(body.get("email", "")).strip().lower()
             train_number = str(body.get("train_number", "")).strip()
             boarding = str(body.get("boarding_station", "")).strip().upper()
@@ -270,11 +289,13 @@ def watchlist_handler(
             travel_date = str(body.get("travel_date", "")).strip()
             raw_conn = body.get("connection")
 
-            if not (email and "@" in email):
-                return error_response(400, "A valid email address is required for SNS alerts.")
-            if not (
-                train_number and boarding and alighting and travel_date and isinstance(raw_conn, dict)
-            ):
+            if not (email and len(email) <= 120 and EMAIL_RE.match(email)):
+                return error_response(400, "Please enter a valid email address for alerts.")
+            if not (train_number.isdigit() and len(train_number) == 5):
+                return error_response(400, "Please provide a valid 5-digit train number.")
+            if not (STATION_RE.match(boarding) and STATION_RE.match(alighting)):
+                return error_response(400, "Please provide valid boarding and arrival station codes.")
+            if not (travel_date and isinstance(raw_conn, dict)):
                 return error_response(400, "Missing journey details for watchlist signup.")
 
             datetime.strptime(travel_date, "%Y-%m-%d")
@@ -303,6 +324,7 @@ def watchlist_handler(
             now_iso = datetime.now(IST).isoformat(timespec="seconds")
             record = {
                 "journey_id": journey_id,
+                "owner_id": client_id or "",
                 "email": email,
                 "train_number": train_number,
                 "train_name": report.prediction.train_name,
@@ -327,13 +349,79 @@ def watchlist_handler(
             return json_response(
                 201,
                 {
-                    "journey": record,
+                    "journey": sanitize_journey_for_client(record),
                     "initial_analysis": report.to_dict(),
                 },
             )
         except ValueError as exc:
             return error_response(400, "Invalid watchlist request.", str(exc))
-        except Exception as exc:
-            return error_response(500, "Failed to register watched journey.", str(exc))
+        except Exception:
+            LOGGER.exception("watchlist_handler unexpected failure")
+            return error_response(500, "Could not save your alert right now. Please try again.")
 
     return error_response(405, f"Method {method} not allowed.")
+
+
+def advise_handler(
+    event: dict[str, Any],
+    context: Any,
+    runtime: KohraRuntime | None = None,
+) -> dict[str, Any]:
+    """POST /api/advise — tailored winter travel guidance & Q&A via Strands / Bedrock."""
+    rt = runtime or build_runtime()
+    try:
+        body = parse_json_body(event)
+        question_raw = body.get("question")
+        question = str(question_raw).strip() if question_raw is not None else None
+        if question == "":
+            question = None
+        if question and len(question) > 300:
+            return error_response(400, "Please keep your question under 300 characters.")
+
+        analysis = body.get("analysis")
+        if analysis is None:
+            train_number = str(body.get("train_number", "")).strip()
+            boarding = str(body.get("boarding_station", "")).strip().upper()
+            alighting = str(body.get("alighting_station", "")).strip().upper()
+            travel_date = str(body.get("travel_date", "")).strip()
+            raw_conn = body.get("connection") or {}
+            if not (train_number and boarding and alighting and travel_date):
+                return error_response(
+                    400,
+                    "Provide either 'analysis' or train_number, boarding_station, alighting_station, travel_date, and connection.",
+                )
+            datetime.strptime(travel_date, "%Y-%m-%d")
+            connection = _build_connection_spec(raw_conn)
+            scenario = body.get("scenario_override")
+            scenario_str = str(scenario).upper() if scenario else None
+            report = analyze_journey(
+                engine=rt.engine,
+                train_number=train_number,
+                boarding_station=boarding,
+                alighting_station=alighting,
+                travel_date_iso=travel_date,
+                connection=connection,
+                scenario_override=scenario_str,
+            )
+            analysis = report.to_dict()
+        elif not isinstance(analysis, dict) or "prediction" not in analysis:
+            return error_response(400, "analysis must include a prediction object.")
+
+        station_names = {code: st.name for code, st in rt.dataset.stations.items()}
+        extra_names = body.get("station_names")
+        if isinstance(extra_names, dict):
+            for k, v in extra_names.items():
+                if isinstance(k, str) and isinstance(v, str) and v.strip():
+                    station_names[k.strip().upper()] = v.strip()
+
+        advice = rt.advisor.advise(
+            analysis=analysis,
+            question=question,
+            station_names=station_names,
+        )
+        return json_response(200, advice.to_dict())
+    except ValueError as exc:
+        return error_response(400, "Invalid advisor request.", str(exc))
+    except Exception:
+        LOGGER.exception("advise_handler unexpected failure")
+        return error_response(500, "Could not generate travel advice right now.")

@@ -197,3 +197,17 @@ export interface TriggerCheckResponse {
     subject?: string;
   };
 }
+
+export interface AdvisorTip {
+  category: 'timing' | 'transfer' | 'backup' | 'comfort';
+  title: string;
+  body: string;
+}
+
+export interface AdvisorResponse {
+  headline: string;
+  tips: AdvisorTip[];
+  answer: string | null;
+  suggested_questions: string[];
+  advisor_engine: string;
+}

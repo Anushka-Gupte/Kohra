@@ -424,14 +424,24 @@ class KohraStore:
         item = resp.get("Item")
         return _from_ddb(item) if item else None
 
-    def list_watched_journeys(self, email: str | None = None) -> list[dict[str, Any]]:
+    def list_watched_journeys(
+        self,
+        email: str | None = None,
+        owner_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        if not email and not owner_id:
+            return []
+
         if self.use_memory:
             items = list(self._mem_journeys.values())
         else:
             resp = self._journeys_table.scan(Limit=100)
             items = [_from_ddb(it) for it in resp.get("Items", [])]
 
-        if email:
+        if owner_id:
+            target_owner = owner_id.strip()
+            items = [it for it in items if str(it.get("owner_id", "")).strip() == target_owner]
+        elif email:
             target = email.strip().lower()
             items = [it for it in items if str(it.get("email", "")).strip().lower() == target]
         items.sort(key=lambda x: str(x.get("created_at_iso", "")), reverse=True)

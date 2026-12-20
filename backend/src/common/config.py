@@ -24,6 +24,8 @@ class Settings:
     corridor_fog_table: str = "kohra-corridor-fog"
     watched_journeys_table: str = "kohra-watched-journeys"
     alerts_topic_arn: str = ""
+    bedrock_model_id: str = "apac.amazon.nova-micro-v1:0"
+    advisor_enabled: bool = True
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -57,4 +59,6 @@ class Settings:
             corridor_fog_table=os.getenv("CORRIDOR_FOG_TABLE", "kohra-corridor-fog"),
             watched_journeys_table=os.getenv("WATCHED_JOURNEYS_TABLE", "kohra-watched-journeys"),
             alerts_topic_arn=os.getenv("ALERTS_TOPIC_ARN", ""),
+            bedrock_model_id=os.getenv("BEDROCK_MODEL_ID", "apac.amazon.nova-micro-v1:0"),
+            advisor_enabled=os.getenv("ADVISOR_ENABLED", "true").lower() == "true",
         )

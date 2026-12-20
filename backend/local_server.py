@@ -27,6 +27,7 @@ os.environ.setdefault("KOHRA_LOCAL_MEMORY", "true")
 os.environ.setdefault("DATA_MODE", "LIVE")
 
 from handlers.api_handlers import (  # noqa: E402
+    advise_handler,
     analyze_handler,
     catalog_handler,
     corridors_status_handler,
@@ -67,6 +68,7 @@ class KohraLocalHandler(BaseHTTPRequestHandler):
 
         event: dict[str, Any] = {
             "requestContext": {"http": {"method": method, "path": path}},
+            "headers": {k: v for k, v in self.headers.items()},
             "queryStringParameters": query,
             "pathParameters": {},
             "body": raw_body,
@@ -83,6 +85,8 @@ class KohraLocalHandler(BaseHTTPRequestHandler):
             resp = corridors_status_handler(event, None, runtime=RUNTIME)
         elif method == "POST" and path == "/api/analyze":
             resp = analyze_handler(event, None, runtime=RUNTIME)
+        elif method == "POST" and path == "/api/advise":
+            resp = advise_handler(event, None, runtime=RUNTIME)
         elif method in {"GET", "POST"} and path == "/api/watch":
             resp = watchlist_handler(event, None, runtime=RUNTIME)
         elif method == "DELETE" and path.startswith("/api/watch/"):

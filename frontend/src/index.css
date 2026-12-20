@@ -8,13 +8,7 @@
   }
 
   body {
-    background-image: radial-gradient(
-      circle at 50% -10%,
-      rgba(186, 230, 253, 0.45) 0%,
-      rgba(244, 247, 251, 0.92) 44%,
-      #f4f7fb 100%
-    );
-    background-attachment: fixed;
+    background-color: #e2edf7;
   }
 }
 
@@ -23,7 +17,7 @@
 }
 
 .frost-card {
-  @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-card backdrop-blur-sm;
+  @apply rounded-2xl border border-[#4A749C]/30 bg-white/85 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.18),0_2px_10px_-3px_rgba(14,116,144,0.1)] ring-1 ring-inset ring-white/80 backdrop-blur-md;
 }
 
 /* --- Living Winter Fog Sky Keyframes --- */
@@ -83,30 +77,46 @@
 @keyframes trainDelayedGlide {
   0% {
     transform: translateX(0px);
+    opacity: 0;
+  }
+  7% {
+    transform: translateX(20px);
+    opacity: 1;
   }
   28% {
-    transform: translateX(135px);
+    transform: translateX(115px);
+    opacity: 1;
   }
   68% {
-    transform: translateX(215px);
+    transform: translateX(198px);
+    opacity: 1;
   }
-  92% {
-    transform: translateX(355px);
+  91% {
+    transform: translateX(322px);
+    opacity: 1;
   }
   100% {
-    transform: translateX(355px);
+    transform: translateX(332px);
+    opacity: 0;
   }
 }
 
 @keyframes trainBackupGlide {
   0% {
     transform: translateX(0px);
+    opacity: 0;
   }
-  78% {
-    transform: translateX(355px);
+  8% {
+    transform: translateX(24px);
+    opacity: 1;
+  }
+  86% {
+    transform: translateX(322px);
+    opacity: 1;
   }
   100% {
-    transform: translateX(355px);
+    transform: translateX(332px);
+    opacity: 0;
   }
 }
 

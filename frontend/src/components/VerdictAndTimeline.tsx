@@ -14,10 +14,13 @@ import {
   formatClockTime,
   formatDuration,
   formatFriendlyDateTime,
+  formatMinutesExact,
   stationName,
 } from '../utils/format';
 import { FogWindowGraphic } from './FogWindowGraphic';
+import { IncomingRakeDominoChain } from './IncomingRakeDominoChain';
 import { JourneyTrackAnimation } from './JourneyTrackAnimation';
+import ReflectiveCard from './ReflectiveCard';
 import StarBorder from './StarBorder';
 
 interface Props {
@@ -86,7 +89,61 @@ export function VerdictAndTimeline({
         };
 
   const StatusIcon = bannerTheme.icon;
-  const missedByMin = risk.predicted_slack_p50_min < 0 ? Math.abs(risk.predicted_slack_p50_min) : 0;
+
+  // Pure local-time ISO helpers (YYYY-MM-DDTHH:MM) so backup preview math never shifts timezones
+  const parseLocalIsoMs = (iso: string | null | undefined): number | null => {
+    if (!iso) return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])).getTime();
+  };
+
+  const addMinutesIso = (iso: string, mins: number): string => {
+    const ms = parseLocalIsoMs(iso);
+    if (ms === null) return iso;
+    const dt = new Date(ms + mins * 60_000);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  };
+
+  // Active Arrival vs. Connection figures — switches live when previewing a backup option!
+  const isPreviewLeg1 = Boolean(previewBackup && previewBackup.category === 'FRESH_RAKE_LEG1' && previewBackup.arrival_iso);
+  const isPreviewLeg2 = Boolean(previewBackup && previewBackup.category === 'LATER_LEG2_CONNECTION' && previewBackup.departure_iso);
+  const isPreviewActive = isPreviewLeg1 || isPreviewLeg2;
+
+  const shownScheduledArrivalIso = isPreviewLeg1
+    ? previewBackup!.arrival_iso!
+    : prediction.scheduled_arrival_iso;
+  const shownDelayMin = isPreviewLeg1
+    ? (previewBackup!.predicted_delay_p50_min ?? 0)
+    : prediction.total_p50_min;
+  const shownExpectedArrivalIso = isPreviewLeg1
+    ? addMinutesIso(shownScheduledArrivalIso, shownDelayMin)
+    : prediction.predicted_arrival_p50_iso;
+  const shownConnLabel = isPreviewLeg2 ? previewBackup!.title.replace(/^Rebook Leg 2 ->\s*/i, '') : risk.connection_label;
+  const shownConnDepIso = isPreviewLeg2 ? previewBackup!.departure_iso! : risk.connection_departure_iso;
+
+  const shownSlackMin = (() => {
+    if (!isPreviewActive) return risk.predicted_slack_p50_min;
+    const arrMs = parseLocalIsoMs(shownExpectedArrivalIso);
+    const depMs = parseLocalIsoMs(shownConnDepIso);
+    if (arrMs === null || depMs === null) return risk.predicted_slack_p50_min;
+    return Math.round((depMs - arrMs) / 60_000) - risk.min_transfer_required_min;
+  })();
+
+  const shownRawGapMin = (() => {
+    const arrMs = parseLocalIsoMs(shownExpectedArrivalIso);
+    const depMs = parseLocalIsoMs(shownConnDepIso);
+    if (arrMs === null || depMs === null) {
+      return shownSlackMin + risk.min_transfer_required_min;
+    }
+    return Math.round((depMs - arrMs) / 60_000);
+  })();
+
+  const shownMissedByMin = shownSlackMin < 0 ? Math.abs(shownSlackMin) : 0;
+  const shownRiskLevel = isPreviewActive ? previewBackup!.new_risk_level : risk.risk_level;
+  const shownCritical = shownRiskLevel === 'CRITICAL';
+  const shownRisky = shownRiskLevel === 'AT_RISK';
 
   // Build warm Family / WhatsApp Update message (Idea #6)
   const buildFamilyUpdateText = (): string => {
@@ -117,8 +174,25 @@ export function VerdictAndTimeline({
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(buildFamilyUpdateText())}`;
 
+  const cardTint = isCritical ? '#FFF7F8' : isRisky ? '#FFFDF5' : '#F4FDF9';
+
   return (
-    <section className={`overflow-hidden rounded-2xl border shadow-soft ${bannerTheme.box}`}>
+    <ReflectiveCard
+      theme="light"
+      tint={cardTint}
+      metalness={0.72}
+      roughness={0.24}
+      blurStrength={6}
+      shine={1.25}
+      glare={0.78}
+      bevel={2.5}
+      enableTilt={false}
+      width="100%"
+      height="auto"
+      radius={22}
+      flush
+    >
+      <section className="overflow-hidden">
       {/* Idea #8: Leave Home or Wait? Smart Action Strip */}
       <div
         className={`flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs font-bold ${bannerTheme.leaveBanner}`}
@@ -245,89 +319,138 @@ export function VerdictAndTimeline({
           onClearPreview={onClearPreview}
         />
 
-        {/* Clear Human Arrival vs. Connection Cards */}
-        <div className="rounded-xl border border-slate-200/80 bg-white/95 p-4 sm:p-5">
+        {/* Clear Human Arrival vs. Connection Cards (updates live when previewing a backup!) */}
+        <div
+          className={`rounded-xl border p-4 transition-colors sm:p-5 ${
+            isPreviewActive
+              ? 'border-emerald-300/90 bg-emerald-50/35'
+              : 'border-slate-200/80 bg-white/95'
+          }`}
+        >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-sky-600" />
               At {transferCity} ({prediction.alighting_station})
+              {isPreviewActive && (
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  Backup preview
+                </span>
+              )}
             </span>
             <span>
-              {missedByMin > 0 ? (
+              {shownRawGapMin <= 0 ? (
                 <span className="text-rose-600">
-                  Expected ~{formatDuration(missedByMin)} too late for transfer
+                  Arrives ~{formatMinutesExact(Math.abs(shownRawGapMin))} after your connection leaves
+                </span>
+              ) : shownMissedByMin > 0 ? (
+                <span className="text-rose-600">
+                  Only ~{formatMinutesExact(shownRawGapMin)} left (needs {risk.min_transfer_required_min} min — {formatMinutesExact(shownMissedByMin)} short)
                 </span>
               ) : (
                 <span className="text-emerald-700">
-                  ~{formatDuration(risk.predicted_slack_p50_min)} comfortable margin left
+                  ~{formatMinutesExact(shownSlackMin)} comfortable margin left
+                  {isPreviewActive ? ' with backup' : ''}
                 </span>
               )}
             </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200/60">
-              <div className="text-xs font-medium text-slate-500">Scheduled arrival</div>
-              <div className="mt-1 text-lg font-bold text-slate-800">
-                {formatClockTime(prediction.scheduled_arrival_iso)}
+            {/* 1. Scheduled Arrival */}
+            <div className="rounded-xl bg-white/90 p-3.5 ring-1 ring-slate-200/70">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                1 · {isPreviewLeg1 ? 'Backup scheduled' : 'Scheduled arrival'}
               </div>
-              <div className="text-[11px] text-slate-400">
-                {formatFriendlyDateTime(prediction.scheduled_arrival_iso).split('·')[1]?.trim()}
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-xl font-extrabold text-slate-800">
+                  {formatClockTime(shownScheduledArrivalIso)}
+                </span>
+                <span className="text-xs font-medium text-slate-500">
+                  {formatFriendlyDateTime(shownScheduledArrivalIso).split('·')[1]?.trim()}
+                </span>
               </div>
-            </div>
-
-            <div className="rounded-xl bg-sky-50/70 p-3.5 ring-1 ring-sky-200/70">
-              <div className="truncate text-xs font-medium text-sky-800">
-                {risk.connection_label} leaves
-              </div>
-              <div className="mt-1 text-lg font-bold text-sky-950">
-                {formatClockTime(risk.connection_departure_iso)}
-              </div>
-              <div className="text-[11px] text-sky-700/80">
-                Needs {risk.min_transfer_required_min} min transfer time
+              <div className="mt-1 text-[11px] text-slate-400">
+                Timetable arrival at {transferCity}
               </div>
             </div>
 
+            {/* 2. Expected Arrival in Fog (right next to Scheduled so shift is instant!) */}
             <div
-              className={`rounded-xl p-3.5 ring-1 ${
-                isCritical
+              className={`rounded-xl p-3.5 ring-1 transition-colors ${
+                shownCritical
                   ? 'bg-rose-50 ring-rose-200'
-                  : isRisky
+                  : shownRisky
                     ? 'bg-amber-50 ring-amber-200'
                     : 'bg-emerald-50 ring-emerald-200'
               }`}
             >
               <div
-                className={`text-xs font-medium ${
-                  isCritical ? 'text-rose-700' : isRisky ? 'text-amber-800' : 'text-emerald-700'
+                className={`text-[11px] font-semibold uppercase tracking-wide ${
+                  shownCritical ? 'text-rose-700' : shownRisky ? 'text-amber-800' : 'text-emerald-700'
                 }`}
               >
-                Expected arrival in fog
+                2 · {isPreviewLeg1 ? 'Backup expected' : 'Expected in fog'}
+              </div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span
+                  className={`text-xl font-extrabold ${
+                    shownCritical ? 'text-rose-900' : shownRisky ? 'text-amber-950' : 'text-emerald-900'
+                  }`}
+                >
+                  {formatClockTime(shownExpectedArrivalIso)}
+                </span>
+                <span
+                  className={`text-xs font-medium ${
+                    shownCritical ? 'text-rose-700/80' : shownRisky ? 'text-amber-800/80' : 'text-emerald-700/80'
+                  }`}
+                >
+                  {formatFriendlyDateTime(shownExpectedArrivalIso).split('·')[1]?.trim()}
+                </span>
               </div>
               <div
-                className={`mt-1 text-lg font-bold ${
-                  isCritical ? 'text-rose-900' : isRisky ? 'text-amber-950' : 'text-emerald-900'
+                className={`mt-1 text-[11px] font-medium ${
+                  shownCritical
+                    ? 'text-rose-700/90'
+                    : shownRisky
+                      ? 'text-amber-800/90'
+                      : 'text-emerald-700/90'
                 }`}
               >
-                {formatClockTime(prediction.predicted_arrival_p50_iso)}
-              </div>
-              <div
-                className={`text-[11px] ${
-                  isCritical
-                    ? 'text-rose-700/80'
-                    : isRisky
-                      ? 'text-amber-800/80'
-                      : 'text-emerald-700/80'
-                }`}
-              >
-                {prediction.total_p50_min >= 10
-                  ? `About ${formatDuration(prediction.total_p50_min)} behind schedule`
+                {shownDelayMin >= 10
+                  ? `About ${formatDuration(shownDelayMin)} late`
                   : 'Expected right on time'}
+              </div>
+            </div>
+
+            {/* 3. Onward Connection Leaves (with explicit date so next-day is crystal clear!) */}
+            <div className="rounded-xl bg-sky-50/80 p-3.5 ring-1 ring-sky-200/80">
+              <div className="truncate text-[11px] font-semibold uppercase tracking-wide text-sky-700">
+                3 · {shownConnLabel} leaves
+              </div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-xl font-extrabold text-sky-950">
+                  {formatClockTime(shownConnDepIso)}
+                </span>
+                <span className="text-xs font-semibold text-sky-800">
+                  {formatFriendlyDateTime(shownConnDepIso).split('·')[1]?.trim()}
+                </span>
+              </div>
+              <div className="mt-1 text-[11px] text-sky-700/85">
+                Needs {risk.min_transfer_required_min} min transfer buffer
               </div>
             </div>
           </div>
         </div>
+
+        {/* Visual Incoming Rake Domino Chain: Today's Live Status -> Turnaround -> Tomorrow's Fog -> Connection */}
+        <IncomingRakeDominoChain
+          prediction={prediction}
+          risk={risk}
+          stationsByCode={stationsByCode}
+          worstCity={worstCity}
+        />
       </div>
-    </section>
+      </section>
+    </ReflectiveCard>
   );
 }

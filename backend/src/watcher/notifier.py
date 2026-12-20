@@ -28,55 +28,167 @@ def compute_pre_departure_check_times(
     return checks
 
 
+def _fmt_duration(minutes: int) -> str:
+    mins = max(0, int(round(minutes)))
+    if mins < 60:
+        return f"{mins} min"
+    hrs, rem = divmod(mins, 60)
+    return f"{hrs}h {rem}m" if rem else f"{hrs} hr"
+
+
+def _fmt_clock(iso_str: str | None) -> str:
+    if not iso_str:
+        return "--:--"
+    try:
+        dt = datetime.strptime(iso_str[:16], "%Y-%m-%dT%H:%M")
+        return dt.strftime("%I:%M %p").lstrip("0")
+    except ValueError:
+        return iso_str
+
+
+def _fmt_friendly_datetime(iso_str: str | None) -> str:
+    if not iso_str:
+        return "--"
+    try:
+        dt = datetime.strptime(iso_str[:16], "%Y-%m-%dT%H:%M")
+        clock = dt.strftime("%I:%M %p").lstrip("0")
+        day_str = dt.strftime("%a, %d %b").replace(" 0", " ")
+        return f"{clock} · {day_str}"
+    except ValueError:
+        return iso_str
+
+
 def format_sns_alert_email(
     journey_id: str,
     report: JourneyAnalysisReport,
     check_label: str = "Pre-Departure Check",
+    station_names: dict[str, str] | None = None,
 ) -> tuple[str, str]:
-    """Build a crisp, actionable 'Before You Leave Home' email subject and body."""
+    """Build a warm, passenger-friendly 'Before You Leave Home' Kohra email."""
+    del journey_id, check_label  # Keep email clean and free of internal IDs
     pred = report.prediction
     risk = report.connection_risk
+    names = station_names or {}
 
-    subject = (
-        f"[Fog Mode {risk.risk_level}] Train {pred.train_number} "
-        f"+{pred.total_p50_min}m delay — {risk.miss_probability_pct}% miss risk"
-    )[:100]
+    board_city = names.get(pred.boarding_station, pred.boarding_station)
+    alight_city = names.get(pred.alighting_station, pred.alighting_station)
+    conn_clock = _fmt_clock(risk.connection_departure_iso)
+    delay_text = _fmt_duration(pred.total_p50_min)
+    upper_delay_text = _fmt_duration(pred.total_p85_min)
+
+    if risk.risk_level == "CRITICAL":
+        subject = f"Kohra Alert: High chance of missing your {conn_clock} connection (Train {pred.train_number})"
+        intro_risk = f"puts your {conn_clock} onward connection at high risk ({risk.miss_probability_pct}% chance of missing)."
+        leave_advice = (
+            "Don't head to the station yet — consider switching to one of the\n"
+            "  safer options below before leaving home."
+        )
+    elif risk.risk_level == "AT_RISK":
+        subject = f"Kohra Update: Tight {conn_clock} connection on Train {pred.train_number}"
+        intro_risk = f"makes your {conn_clock} onward connection tight ({risk.miss_probability_pct}% miss risk)."
+        leave_advice = (
+            "Check once more before booking your cab and keep one of the\n"
+            "  backup options below ready in case fog thickens overnight."
+        )
+    else:
+        subject = f"Kohra Update: Your Train {pred.train_number} connection looks safe"
+        intro_risk = f"leaves a comfortable margin for your {conn_clock} onward connection."
+        leave_advice = "All clear — you can head to the station as planned."
+
+    subject = subject[:100]
+
+    delay_phrase = (
+        f"expected to run about {delay_text} late in winter fog"
+        if pred.total_p50_min >= 10
+        else "currently expected to run mostly on time"
+    )
 
     lines = [
-        f"FOG MODE (KOHRA) — {check_label.upper()}",
-        "=" * 54,
+        "Kohra (कोहरा) · Before You Leave Home Update",
+        "--------------------------------------------------",
         "",
-        f"ALERT: {risk.headline}",
-        f"SUMMARY: {risk.action_summary}",
+        "Hi there,",
         "",
-        "YOUR JOURNEY",
-        f"  Leg 1: {pred.train_number} {pred.train_name} ({pred.boarding_station} -> {pred.alighting_station})",
-        f"  Scheduled Arrival : {pred.scheduled_arrival_iso} IST",
-        f"  Predicted Delay   : +{pred.total_p25_min}m to +{pred.total_p85_min}m (median +{pred.total_p50_min}m)",
-        f"  Projected Arrival : {pred.predicted_arrival_p50_iso} IST (worst-case {pred.predicted_arrival_p85_iso} IST)",
-        f"  Onward Connection : {risk.connection_label} at {risk.connection_departure_iso} IST",
-        f"  Miss Probability  : {risk.miss_probability_pct}% ({risk.risk_level})",
+        f"Your train {pred.train_number} {pred.train_name} ({board_city} -> {alight_city}) is",
+        f"{delay_phrase}, which {intro_risk}",
         "",
-        "WHY TOMORROW'S TRAIN IS DELAYED",
+        "BEFORE YOU LEAVE HOME",
+        f"  {leave_advice}",
+        "",
+        "YOUR TRIP AT A GLANCE",
+        f"  Train              : {pred.train_number} {pred.train_name}",
+        f"  Route              : {board_city} -> {alight_city}",
+        f"  Scheduled Arrival  : {_fmt_friendly_datetime(pred.scheduled_arrival_iso)}",
+        (
+            f"  Expected Arrival   : {_fmt_friendly_datetime(pred.predicted_arrival_p50_iso)} (~{delay_text} late)"
+            if pred.total_p50_min >= 10
+            else f"  Expected Arrival   : {_fmt_friendly_datetime(pred.predicted_arrival_p50_iso)} (On time)"
+        ),
     ]
-    for factor in pred.factors:
-        lines.append(f"  - [{factor.severity}] {factor.name}: {factor.detail}")
+
+    if pred.total_p85_min > pred.total_p50_min + 15:
+        lines.append(
+            f"  Heavier-Fog Range  : Could reach {_fmt_clock(pred.predicted_arrival_p85_iso)} (~{upper_delay_text} late)"
+        )
+
+    lines.extend(
+        [
+            f"  Onward Connection  : {risk.connection_label} · {_fmt_friendly_datetime(risk.connection_departure_iso)}",
+            "",
+            "WHY DELAYS ARE EXPECTED",
+        ]
+    )
+
+    why_bullets: list[str] = []
+    if pred.origin_spillover_min >= 15 and pred.incoming_train_number:
+        why_bullets.append(
+            f"Today's incoming coaches (Train {pred.incoming_train_number}) are running late, "
+            f"adding ~{_fmt_duration(pred.origin_spillover_min)} departure carryover at {board_city}."
+        )
+    min_vis = int(round(pred.min_route_visibility_m))
+    if min_vis <= 250:
+        why_bullets.append(f"Dense winter fog expected along the route (visibility dipping near ~{min_vis}m).")
+    elif min_vis <= 800:
+        why_bullets.append(f"Moderate winter mist along parts of the route (lowest visibility ~{min_vis}m).")
+    else:
+        why_bullets.append(f"Visibility looks manageable (~{min_vis}m), with normal winter rail congestion factored in.")
+
+    if pred.corridor_avg_delay_min >= 45:
+        why_bullets.append(
+            f"Other trains on this corridor are averaging ~{_fmt_duration(int(round(pred.corridor_avg_delay_min)))} late right now."
+        )
+
+    for bullet in why_bullets:
+        lines.append(f"  • {bullet}")
 
     lines.append("")
     lines.append("WHAT TO TAKE INSTEAD")
     if report.alternatives:
         for i, alt in enumerate(report.alternatives[:3], start=1):
-            lines.append(f"  {i}. {alt.title} [{alt.badge}]")
-            lines.append(f"     {alt.reason}")
+            lines.append(f"  {i}. {alt.title}")
+            parts: list[str] = []
+            if alt.departure_iso and alt.arrival_iso:
+                parts.append(f"Departs {_fmt_clock(alt.departure_iso)} -> Arrives {_fmt_clock(alt.arrival_iso)}")
+            if alt.new_miss_probability_pct is not None:
+                parts.append(
+                    "Safe choice"
+                    if alt.new_risk_level == "SAFE"
+                    else f"Miss risk ~{alt.new_miss_probability_pct}%"
+                )
+            if parts:
+                lines.append(f"     {' · '.join(parts)}")
+            else:
+                lines.append(f"     {alt.reason}")
     else:
-        lines.append("  No urgent rerouting required right now. Continue monitoring.")
+        lines.append("  No changes needed right now — your current journey looks comfortable.")
 
     lines.extend(
         [
             "",
-            f"Journey ID: {journey_id} | Model: {pred.model_version}",
-            "Data sources: "
-            f"Rail={pred.data_sources.get('rail')}, Weather={pred.data_sources.get('weather')}",
+            "We will check your train again automatically before departure.",
+            "",
+            "Safe winter travels,",
+            "Kohra (कोहरा)",
         ]
     )
     return subject, "\n".join(lines)
@@ -239,10 +351,16 @@ class AlertAndScheduleManager:
         journey_id: str,
         report: JourneyAnalysisReport,
         check_label: str = "Pre-Departure Check",
+        station_names: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Publish a targeted email alert via Amazon SNS (routed via recipient_email FilterPolicy)."""
         clean_email = email.strip().lower()
-        subject, body = format_sns_alert_email(journey_id, report, check_label=check_label)
+        subject, body = format_sns_alert_email(
+            journey_id,
+            report,
+            check_label=check_label,
+            station_names=station_names,
+        )
 
         if self.dry_run or not self.topic_arn:
             return {

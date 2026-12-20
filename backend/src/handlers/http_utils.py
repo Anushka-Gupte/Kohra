@@ -7,6 +7,7 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
+from advisor.agent import KohraTravelAdvisor
 from common.aws_store import KohraStore
 from common.config import Settings
 from common.dataset import CorridorDataset, get_default_dataset
@@ -17,18 +18,76 @@ from predictor.engine import DelayPredictorEngine
 from predictor.model_inference import JsonQuantileDelayModel, load_default_delay_model
 from watcher.notifier import AlertAndScheduleManager
 
-CORS_HEADERS = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type,Authorization",
-}
+def _default_headers() -> dict[str, str]:
+    allowed_origin = os.getenv("ALLOWED_ORIGIN", "*").strip() or "*"
+    return {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": allowed_origin,
+        "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Kohra-Client-Id",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cache-Control": "no-store",
+    }
+
+
+CORS_HEADERS = _default_headers()
+
+
+def extract_client_id(
+    event: dict[str, Any],
+    body: dict[str, Any] | None = None,
+) -> str | None:
+    """Extract optional per-browser ownership token from header, query param, or JSON body."""
+    headers = event.get("headers") or {}
+    if isinstance(headers, dict):
+        for k, v in headers.items():
+            if str(k).lower() == "x-kohra-client-id" and v:
+                cleaned = str(v).strip()
+                if 8 <= len(cleaned) <= 80:
+                    return cleaned
+
+    params = event.get("queryStringParameters") or {}
+    if isinstance(params, dict) and params.get("client_id"):
+        cleaned = str(params["client_id"]).strip()
+        if 8 <= len(cleaned) <= 80:
+            return cleaned
+
+    if isinstance(body, dict) and body.get("client_id"):
+        cleaned = str(body["client_id"]).strip()
+        if 8 <= len(cleaned) <= 80:
+            return cleaned
+    return None
+
+
+def mask_email(email: str) -> str:
+    """Mask email local-part for safe UI display (e.g. t***@example.com)."""
+    s = email.strip()
+    if "@" not in s:
+        return "***"
+    local, domain = s.split("@", 1)
+    if len(local) <= 1:
+        masked_local = "*"
+    elif len(local) == 2:
+        masked_local = f"{local[0]}*"
+    else:
+        masked_local = f"{local[0]}***{local[-1]}"
+    return f"{masked_local}@{domain}"
+
+
+def sanitize_journey_for_client(record: dict[str, Any]) -> dict[str, Any]:
+    """Strip internal fields and mask PII before returning a watched journey over HTTP."""
+    safe = {k: v for k, v in record.items() if k not in {"PK", "SK", "owner_id", "ttl"}}
+    if "email" in safe and isinstance(safe["email"], str):
+        safe["email"] = mask_email(safe["email"])
+    return safe
 
 
 def json_response(status_code: int, payload: dict[str, Any]) -> dict[str, Any]:
     return {
         "statusCode": status_code,
-        "headers": CORS_HEADERS,
+        "headers": _default_headers(),
         "body": json.dumps(payload, default=str),
     }
 
@@ -236,6 +295,7 @@ class KohraRuntime:
     rail_provider: StoreBackedRailRadarProvider
     engine: DelayPredictorEngine
     notifier: AlertAndScheduleManager
+    advisor: KohraTravelAdvisor
 
 
 _CACHED_RUNTIME: KohraRuntime | None = None
@@ -276,6 +336,11 @@ def build_runtime(
         topic_arn=cfg.alerts_topic_arn,
         dry_run=dry_alerts,
     )
+    advisor = KohraTravelAdvisor(
+        region=cfg.aws_region,
+        model_id=cfg.bedrock_model_id,
+        enabled=cfg.advisor_enabled,
+    )
     runtime = KohraRuntime(
         settings=cfg,
         dataset=dataset,
@@ -285,6 +350,7 @@ def build_runtime(
         rail_provider=rail_provider,
         engine=engine,
         notifier=notifier,
+        advisor=advisor,
     )
     if not force_new and use_memory is None:
         _CACHED_RUNTIME = runtime

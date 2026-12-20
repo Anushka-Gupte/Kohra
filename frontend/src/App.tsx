@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   analyzeJourneyApi,
   createWatchedJourneyApi,
@@ -9,12 +9,17 @@ import {
 } from './api/client';
 import { AlertWatchPanel } from './components/AlertWatchPanel';
 import { AlternativesSection } from './components/AlternativesSection';
-import { DelayStoryAndChart } from './components/DelayStoryAndChart';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FullScreenHero } from './components/FullScreenHero';
 import { JourneyPlannerForm } from './components/JourneyPlannerForm';
 import PixelSnow from './components/PixelSnow';
 import { VerdictAndTimeline } from './components/VerdictAndTimeline';
+import { WinterBackdrop } from './components/WinterBackdrop';
 import { WinterComfortTips } from './components/WinterComfortTips';
+
+const DelayStoryAndChart = lazy(() =>
+  import('./components/DelayStoryAndChart').then((m) => ({ default: m.DelayStoryAndChart }))
+);
 import type {
   AlternativeOption,
   AnalyzeRequest,
@@ -102,10 +107,6 @@ export function App() {
     }
   };
 
-  const handleScrollToPlanner = () => {
-    plannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleSubscribe = async (email: string): Promise<string> => {
     if (!lastRequest) {
       throw new Error('Please check a journey first.');
@@ -142,34 +143,37 @@ export function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      {/* Interactive WebGL2 Winter PixelSnow Overlay (Light Mode, cursor-reactive, non-blocking) */}
-      <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
-        <PixelSnow
-          color={heavyFogActive ? '#475569' : '#0284C7'}
-          variant="snowflake"
-          density={heavyFogActive ? 0.42 : 0.26}
-          speed={heavyFogActive ? 0.95 : 0.65}
-          wind={heavyFogActive ? 0.42 : 0.2}
-          sway={0.55}
-          flakeSize={0.9}
-          pixelSize={2}
-          depth={0.65}
-          brightness={0.95}
-          glow={0.55}
-          twinkle={0.4}
-          fade={0.18}
-          opacity={heavyFogActive ? 0.68 : 0.58}
-          lightMode={true}
-          mouseInteraction={true}
-        />
-      </div>
+      {/* Continuous Living Winter Mist & Railway Horizon Backdrop (matches hero palette seamlessly) */}
+      <WinterBackdrop />
 
+      {/* Interactive WebGL2 Winter PixelSnow Overlay (Light Mode, cursor-reactive, non-blocking) */}
+      <ErrorBoundary silent>
+        <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
+          <PixelSnow
+            color={heavyFogActive ? '#475569' : '#0284C7'}
+            variant="snowflake"
+            density={heavyFogActive ? 0.42 : 0.26}
+            speed={heavyFogActive ? 0.95 : 0.65}
+            wind={heavyFogActive ? 0.42 : 0.2}
+            sway={0.55}
+            flakeSize={0.9}
+            pixelSize={2}
+            depth={0.65}
+            brightness={0.95}
+            glow={0.55}
+            twinkle={0.4}
+            fade={0.18}
+            opacity={heavyFogActive ? 0.68 : 0.58}
+            lightMode={true}
+            mouseInteraction={true}
+          />
+        </div>
+      </ErrorBoundary>
+
+      <ErrorBoundary>
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Full-Screen Winter Hero ("Kohra · कोहरा") */}
-        <FullScreenHero
-          heavyFogActive={heavyFogActive}
-          onScrollToPlanner={handleScrollToPlanner}
-        />
+        <FullScreenHero heavyFogActive={heavyFogActive} />
 
         <main
           ref={plannerRef}
@@ -206,13 +210,18 @@ export function App() {
                 previewBackup={previewBackup}
                 onPreviewBackup={handlePreviewBackup}
               />
-              <DelayStoryAndChart
-                prediction={report.prediction}
-                stationsByCode={stationsByCode}
-              />
+              <Suspense
+                fallback={
+                  <div className="frost-card h-56 animate-pulse p-6" aria-hidden="true" />
+                }
+              >
+                <DelayStoryAndChart
+                  prediction={report.prediction}
+                  stationsByCode={stationsByCode}
+                />
+              </Suspense>
               <WinterComfortTips
-                prediction={report.prediction}
-                risk={report.connection_risk}
+                report={report}
                 stationsByCode={stationsByCode}
               />
             </div>
@@ -229,11 +238,12 @@ export function App() {
           />
         </main>
 
-        <footer className="mt-12 border-t border-slate-200/70 bg-white/60 py-5 text-center text-xs text-slate-400">
+        <footer className="mt-12 border-t border-white/60 bg-white/40 py-5 text-center text-xs text-slate-600 backdrop-blur-md">
           Kohra <span className="font-hindi">(कोहरा)</span> · Built to help North India’s winter
           travelers stay ahead of December fog
         </footer>
       </div>
+      </ErrorBoundary>
     </div>
   );
 }

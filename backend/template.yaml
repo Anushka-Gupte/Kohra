@@ -27,6 +27,14 @@ Parameters:
     Type: Number
     Default: 20
     Description: Client-side rate limit safely below RailRadar's 30 req/min limit.
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-micro-v1:0
+    Description: Amazon Bedrock model / APAC inference profile for Kohra Travel Advisor.
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: Allowed CORS origin (lock to your AWS Amplify HTTPS URL in production).
 
 Globals:
   Function:
@@ -51,18 +59,24 @@ Globals:
         CORRIDOR_FOG_TABLE: !Ref CorridorFogStateTable
         WATCHED_JOURNEYS_TABLE: !Ref WatchedJourneysTable
         ALERTS_TOPIC_ARN: !Ref KohraAlertsTopic
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        ADVISOR_ENABLED: 'true'
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
 
 Resources:
   # ---------------------------------------------------------------------------
-  # HTTP API Gateway (with CORS for localhost & AWS Amplify)
+  # HTTP API Gateway (with CORS for localhost & AWS Amplify + built-in throttling)
   # ---------------------------------------------------------------------------
   KohraHttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
       StageName: !Ref EnvironmentName
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
       CorsConfiguration:
         AllowOrigins:
-          - '*'
+          - !Ref AllowedOrigin
         AllowMethods:
           - GET
           - POST
@@ -71,6 +85,7 @@ Resources:
         AllowHeaders:
           - Content-Type
           - Authorization
+          - X-Kohra-Client-Id
 
   # ---------------------------------------------------------------------------
   # Shared Static Dataset & Pure-JSON ML Model Layer (~205 KB -> /opt)
@@ -161,7 +176,7 @@ Resources:
     Type: AWS::SNS::Topic
     Properties:
       TopicName: !Sub kohra-alerts-${EnvironmentName}
-      DisplayName: Fog Mode Alerts
+      DisplayName: Kohra Winter Rail Alerts
 
   # ---------------------------------------------------------------------------
   # Lambda Functions
@@ -250,6 +265,33 @@ Resources:
           Properties:
             ApiId: !Ref KohraHttpApi
             Path: /api/analyze
+            Method: POST
+
+  TravelAdvisorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub kohra-travel-advisor-${EnvironmentName}
+      CodeUri: src/
+      Handler: handlers.api_handlers.advise_handler
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrainStatusSnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorridorFogStateTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/apac.amazon.nova-micro-v1:0
+      Events:
+        AdviseApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KohraHttpApi
+            Path: /api/advise
             Method: POST
 
   JourneyWatcherFunction:
@@ -364,12 +406,6 @@ Resources:
             Description: Refresh Open-Meteo 48h fog forecasts for 20 North India stations (~160 req/day).
             Schedule: rate(3 hours)
             Enabled: true
-        ManualRefreshApi:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref KohraHttpApi
-            Path: /api/admin/refresh-weather
-            Method: POST
 
 Outputs:
   ApiBaseUrl:

@@ -58,6 +58,15 @@ export function formatDuration(minutes: number | null | undefined): string {
   return `${hrs}h ${mins}m`;
 }
 
+export function formatMinutesExact(minutes: number): string {
+  const rounded = Math.max(0, Math.round(minutes));
+  const hrs = Math.floor(rounded / 60);
+  const mins = rounded % 60;
+  if (hrs === 0) return `${mins} min`;
+  if (mins === 0) return `${hrs} hr`;
+  return `${hrs}h ${mins}m`;
+}
+
 export function friendlyFogLabel(visibilityM: number): {
   label: string;
   tone: 'severe' | 'moderate' | 'clear';

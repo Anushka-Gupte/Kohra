@@ -8,114 +8,127 @@ interface Props {
 
 export function FogWindowGraphic({ visibilityM, worstStationName }: Props) {
   const { label, tone } = friendlyFogLabel(visibilityM);
-  const clampedVis = Math.max(40, Math.min(2000, visibilityM));
-  // Lower visibility = stronger mist veil & blur
-  const mistOpacity =
-    clampedVis <= 120 ? 0.88 : clampedVis <= 250 ? 0.72 : clampedVis <= 600 ? 0.48 : 0.14;
-  const blurPx = clampedVis <= 120 ? 3.2 : clampedVis <= 250 ? 2.1 : clampedVis <= 600 ? 1.1 : 0.2;
-  const signalColor = tone === 'severe' ? '#F59E0B' : tone === 'moderate' ? '#FBBF24' : '#22C55E';
+  const vis = Math.max(40, Math.min(4000, visibilityM));
+
+  // Real optical atmosphere scaling based on actual visibility (meters)
+  const blurPx =
+    vis <= 100 ? 4.4 : vis <= 220 ? 3.0 : vis <= 500 ? 1.8 : vis <= 1000 ? 0.9 : 0;
+  const mistVeilOpacity =
+    vis <= 100 ? 0.72 : vis <= 220 ? 0.54 : vis <= 500 ? 0.34 : vis <= 1000 ? 0.18 : 0.04;
+  const frostEdgeOpacity =
+    vis <= 220 ? 0.55 : vis <= 600 ? 0.32 : 0.14;
+  const photoFilter =
+    vis <= 100
+      ? `blur(${blurPx}px) saturate(0.48) contrast(0.72) brightness(1.18)`
+      : vis <= 220
+        ? `blur(${blurPx}px) saturate(0.62) contrast(0.8) brightness(1.12)`
+        : vis <= 500
+          ? `blur(${blurPx}px) saturate(0.76) contrast(0.88) brightness(1.07)`
+          : vis <= 1000
+            ? `blur(${blurPx}px) saturate(0.88) contrast(0.95) brightness(1.03)`
+            : 'saturate(0.96) contrast(1.03) brightness(1.02)';
+
+  const signalHex =
+    tone === 'severe' ? '#F43F5E' : tone === 'moderate' ? '#F59E0B' : '#22C55E';
+  const signalTopClass =
+    tone === 'severe' ? 'top-[33.6%]' : tone === 'moderate' ? 'top-[32.0%]' : 'top-[30.4%]';
+  const signalGlow =
+    tone === 'severe'
+      ? '0 0 8px 3px rgba(244, 63, 94, 0.9), 0 0 20px 7px rgba(244, 63, 94, 0.45)'
+      : tone === 'moderate'
+        ? '0 0 8px 3px rgba(245, 158, 11, 0.9), 0 0 18px 6px rgba(251, 191, 36, 0.45)'
+        : '0 0 7px 2.5px rgba(34, 197, 94, 0.9), 0 0 16px 5px rgba(34, 197, 94, 0.4)';
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-3.5 shadow-sm">
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <Eye className="h-3.5 w-3.5 text-sky-600" />
-          View outside near {worstStationName}
+    <div className="rounded-2xl border border-[#4A749C]/25 bg-white/88 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
+      <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600">
+        <span className="inline-flex items-center gap-1.5 truncate">
+          <Eye className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+          <span className="truncate">View outside near {worstStationName}</span>
         </span>
         <span
-          className={`rounded-full px-2 py-0.5 font-bold ${
+          className={`shrink-0 rounded-full px-2.5 py-0.5 font-bold ring-1 ${
             tone === 'severe'
-              ? 'bg-rose-50 text-rose-700'
+              ? 'bg-rose-50 text-rose-700 ring-rose-200/80'
               : tone === 'moderate'
-                ? 'bg-amber-50 text-amber-800'
-                : 'bg-emerald-50 text-emerald-700'
+                ? 'bg-amber-50 text-amber-800 ring-amber-200/80'
+                : 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
           }`}
         >
           ~{Math.round(visibilityM)}m · {label}
         </span>
       </div>
 
-      {/* Illustrated Frosted Indian Train Coach Window */}
-      <div className="relative overflow-hidden rounded-xl border-[5px] border-slate-300/90 bg-slate-100 shadow-inner">
-        <svg viewBox="0 0 280 120" className="block h-28 w-full" aria-hidden="true">
-          <defs>
-            <linearGradient id="winterWindowSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={tone === 'clear' ? '#BAE6FD' : '#CBD5E1'} />
-              <stop offset="65%" stopColor={tone === 'clear' ? '#E0F2FE' : '#E2E8F0'} />
-              <stop offset="100%" stopColor="#F1F5F9" />
-            </linearGradient>
-            <radialGradient id="trainLightGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.95" />
-              <stop offset="50%" stopColor="#FDE047" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </radialGradient>
-            <filter id="fogSceneBlur">
-              <feGaussianBlur stdDeviation={blurPx} />
-            </filter>
-          </defs>
-
-          {/* Sky + Horizon */}
-          <rect width="280" height="120" fill="url(#winterWindowSky)" />
-
-          {/* Blurred outside scene (trees, tracks, railway signal) */}
-          <g filter="url(#fogSceneBlur)">
-            {/* Distant North India winter trees & field horizon */}
-            <path
-              d="M0,78 Q40,66 75,76 Q115,62 155,75 Q210,64 280,78 L280,120 L0,120 Z"
-              fill="#94A3B8"
-              opacity="0.45"
+      {/* Realistic AC Train Coach Window Bezel (locked to exact 16:9 photo ratio so signal lamp stays pixel-locked) */}
+      <div className="rounded-[18px] bg-gradient-to-b from-slate-300 via-slate-200 to-slate-300 p-[4px] shadow-[0_4px_14px_-6px_rgba(15,23,42,0.28)]">
+        <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-slate-200 ring-1 ring-slate-900/20">
+          {/* Shared scaled stage so photo and signal lamp stay 100% locked at every viewport width */}
+          <div className="relative h-full w-full scale-[1.04]">
+            <img
+              src="/window-winter-tracks.jpg"
+              alt={`Winter visibility view near ${worstStationName}`}
+              loading="lazy"
+              decoding="async"
+              className="block h-full w-full object-fill transition-all duration-700"
+              style={{ filter: photoFilter }}
             />
-            <rect x="0" y="82" width="280" height="38" fill="#CBD5E1" opacity="0.6" />
 
-            {/* Perspective Railway Tracks */}
-            <line x1="88" y1="120" x2="132" y2="79" stroke="#475569" strokeWidth="2.4" />
-            <line x1="192" y1="120" x2="148" y2="79" stroke="#475569" strokeWidth="2.4" />
-            {[86, 94, 104, 115].map((y, idx) => (
-              <line
-                key={y}
-                x1={124 - idx * 10}
-                y1={y}
-                x2={156 + idx * 10}
-                y2={y}
-                stroke="#64748B"
-                strokeWidth="1.8"
-                opacity="0.7"
-              />
-            ))}
+            {/* Live Signal Aspect Lamp pixel-locked onto the real 3-aspect railway signal head */}
+            <span
+              className={`animate-headlight pointer-events-none absolute left-[69.7%] ${signalTopClass} h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500`}
+              style={{
+                backgroundColor: signalHex,
+                boxShadow: signalGlow,
+              }}
+              aria-hidden="true"
+            />
+          </div>
 
-            {/* Railway Signal Post */}
-            <rect x="206" y="42" width="3.5" height="44" fill="#334155" />
-            <rect x="202" y="36" width="11" height="22" rx="3" fill="#1E293B" />
-            <circle cx="207.5" cy="46" r="3.2" fill={signalColor} />
-
-            {/* Distant approaching headlight */}
-            <circle cx="140" cy="74" r="18" fill="url(#trainLightGlow)" className="animate-headlight" />
-            <circle cx="140" cy="74" r="2.6" fill="#FEF9C3" />
-          </g>
-
-          {/* Dynamic Fog Veil Layer */}
-          <rect
-            width="280"
-            height="120"
-            fill="#F8FAFC"
-            opacity={mistOpacity}
-            className="transition-opacity duration-700"
+          {/* Dynamic Atmospheric Fog Whiteout Veil */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+            style={{
+              opacity: mistVeilOpacity,
+              background:
+                'linear-gradient(180deg, rgba(236, 244, 252, 0.88) 0%, rgba(244, 248, 252, 0.94) 58%, rgba(226, 236, 246, 0.85) 100%)',
+            }}
+            aria-hidden="true"
           />
 
-          {/* Soft drifting mist wave inside window */}
-          <path
-            d="M-30,72 Q60,55 150,74 T310,68 L310,120 L-30,120 Z"
-            fill="#FFFFFF"
-            opacity={Math.min(0.85, mistOpacity + 0.1)}
-            className="animate-kohra-slow"
+          {/* Slowly Drifting Volumetric Mist Band Across the Glass */}
+          {vis < 1500 && (
+            <div
+              className="animate-kohra-slow pointer-events-none absolute -inset-x-12 bottom-0 top-[22%] blur-xl transition-opacity duration-700"
+              style={{
+                opacity: Math.min(0.85, mistVeilOpacity + 0.14),
+                background:
+                  'radial-gradient(ellipse 65% 55% at 45% 65%, rgba(255,255,255,0.92) 0%, rgba(235,244,252,0.5) 55%, transparent 80%)',
+              }}
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Subtle Cold-Window Condensation Vignette Along Glass Edges */}
+          <div
+            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+            style={{
+              opacity: frostEdgeOpacity,
+              boxShadow: 'inset 0 0 24px 8px rgba(241, 248, 255, 0.85)',
+            }}
+            aria-hidden="true"
           />
 
-          {/* Cozy AC Coach Window Curtains on left & right edges */}
-          <path d="M0,0 L28,0 Q20,60 12,120 L0,120 Z" fill="#1E3A5F" opacity="0.22" />
-          <path d="M280,0 L252,0 Q260,60 268,120 L280,120 Z" fill="#1E3A5F" opacity="0.22" />
-          {/* Subtle glass reflection streak */}
-          <polygon points="50,0 82,0 38,120 12,120" fill="#FFFFFF" opacity="0.16" />
-        </svg>
+          {/* Crisp Curved Coach Window Glass Reflection Streak + Inner Rubber Gasket Shadow */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 24%, transparent 32%, transparent 74%, rgba(255,255,255,0.1) 100%)',
+              boxShadow: 'inset 0 2px 8px rgba(15, 23, 42, 0.28)',
+            }}
+            aria-hidden="true"
+          />
+        </div>
       </div>
     </div>
   );

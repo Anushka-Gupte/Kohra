@@ -1,4 +1,5 @@
 import type {
+  AdvisorResponse,
   AnalyzeRequest,
   CatalogResponse,
   CorridorsStatusResponse,
@@ -10,12 +11,29 @@ import type {
 } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+const CLIENT_ID_STORAGE_KEY = 'kohra_client_id';
+
+function getClientId(): string {
+  try {
+    const existing = window.localStorage.getItem(CLIENT_ID_STORAGE_KEY);
+    if (existing && existing.length >= 8) return existing;
+    const created =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `kohra-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(CLIENT_ID_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return 'kohra-ephemeral-client';
+  }
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const hasBody = init?.body !== undefined;
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers || {}),
     },
   });
@@ -58,21 +76,24 @@ export function createWatchedJourneyApi(
 ): Promise<WatchCreateResponse> {
   return requestJson<WatchCreateResponse>('/api/watch', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, client_id: getClientId() }),
   });
 }
 
 export function listWatchedJourneysApi(
   email?: string
 ): Promise<{ count: number; journeys: WatchedJourney[] }> {
-  const qs = email ? `?email=${encodeURIComponent(email)}` : '';
-  return requestJson<{ count: number; journeys: WatchedJourney[] }>(`/api/watch${qs}`);
+  const params = new URLSearchParams({ client_id: getClientId() });
+  if (email) params.set('email', email);
+  return requestJson<{ count: number; journeys: WatchedJourney[] }>(`/api/watch?${params.toString()}`);
 }
 
 export function deleteWatchedJourneyApi(journeyId: string): Promise<{ deleted: boolean }> {
-  return requestJson<{ deleted: boolean }>(`/api/watch/${encodeURIComponent(journeyId)}`, {
-    method: 'DELETE',
-  });
+  const params = new URLSearchParams({ client_id: getClientId() });
+  return requestJson<{ deleted: boolean }>(
+    `/api/watch/${encodeURIComponent(journeyId)}?${params.toString()}`,
+    { method: 'DELETE' }
+  );
 }
 
 export function sendPreviewAlertApi(
@@ -83,9 +104,25 @@ export function sendPreviewAlertApi(
     method: 'POST',
     body: JSON.stringify({
       journey_id: journeyId,
+      client_id: getClientId(),
       check_label: 'Pre-Departure Check',
       scenario_override: scenarioOverride || undefined,
       force_send_alert: true,
+    }),
+  });
+}
+
+export function fetchTravelAdviceApi(
+  analysis: JourneyAnalysisReport,
+  stationNames: Record<string, string>,
+  question?: string
+): Promise<AdvisorResponse> {
+  return requestJson<AdvisorResponse>('/api/advise', {
+    method: 'POST',
+    body: JSON.stringify({
+      analysis,
+      station_names: stationNames,
+      question: question?.trim() || undefined,
     }),
   });
 }

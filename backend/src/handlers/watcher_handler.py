@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -11,10 +12,12 @@ from handlers.http_utils import (
     KohraRuntime,
     build_runtime,
     error_response,
+    extract_client_id,
     json_response,
     parse_json_body,
 )
 
+LOGGER = logging.getLogger(__name__)
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -53,11 +56,13 @@ def _evaluate_and_notify(
     should_notify = force_send_alert or report.connection_risk.should_alert_before_leaving
     alert_result: dict[str, Any] = {"sent": False, "status": "NOT_NEEDED"}
     if should_notify:
+        station_names = {code: st.name for code, st in rt.dataset.stations.items()}
         alert_result = rt.notifier.publish_email_alert(
             email=str(journey["email"]),
             journey_id=journey_id,
             report=report,
             check_label=check_label,
+            station_names=station_names,
         )
 
     now_iso = datetime.now(IST).isoformat(timespec="seconds")
@@ -96,10 +101,21 @@ def lambda_handler(
         if is_http:
             body = parse_json_body(event)
             journey_id = str(body.get("journey_id", "")).strip()
-            check_label = str(body.get("check_label") or "Demo Fog Surge Check")
+            check_label = str(body.get("check_label") or "Demo Fog Surge Check")[:80]
             scenario = body.get("scenario_override")
             scenario_str = str(scenario).upper() if scenario else None
             force_send = bool(body.get("force_send_alert", False))
+
+            if journey_id:
+                existing = rt.store.get_watched_journey(journey_id)
+                if existing is not None:
+                    owner = str(existing.get("owner_id") or "").strip()
+                    caller = extract_client_id(event, body) or ""
+                    if owner and owner != caller:
+                        return error_response(
+                            403,
+                            "You can only trigger alerts for trips watched from this device.",
+                        )
         else:
             journey_id = str(event.get("journey_id", "")).strip()
             check_label = str(event.get("check_label") or "Scheduled Pre-Departure Check")
@@ -128,7 +144,8 @@ def lambda_handler(
         if is_http:
             return error_response(400, str(exc))
         raise
-    except Exception as exc:
+    except Exception:
+        LOGGER.exception("watcher_handler unexpected failure")
         if is_http:
-            return error_response(500, "Watcher evaluation failed.", str(exc))
+            return error_response(500, "Could not run the alert check right now. Please try again.")
         raise

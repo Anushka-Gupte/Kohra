@@ -1,7 +1,9 @@
-import { Bell, CheckCircle2, Mail, Send, Trash2 } from 'lucide-react';
+import { Bell, CheckCircle2, Mail, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Station, WatchedJourney } from '../types';
 import { formatFriendlyDateTime, stationName } from '../utils/format';
+import FoldSend from './FoldSend';
+import ReflectiveCard from './ReflectiveCard';
 import StarBorder from './StarBorder';
 
 interface Props {
@@ -25,7 +27,6 @@ export function AlertWatchPanel({
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sendingId, setSendingId] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +49,6 @@ export function AlertWatchPanel({
   };
 
   const handlePreview = async (journeyId: string) => {
-    setSendingId(journeyId);
     setError(null);
     setFeedback(null);
     try {
@@ -56,29 +56,42 @@ export function AlertWatchPanel({
       setFeedback(msg);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send preview alert.');
-    } finally {
-      setSendingId(null);
+      throw err;
     }
   };
 
   return (
-    <section className="frost-card p-5 sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Bell className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">
-              Get a free warning before you leave home
-            </h3>
-            <p className="mt-0.5 max-w-xl text-sm text-slate-500">
-              We automatically re-check your train 12 hours, 6 hours, and 3 hours before departure
-              and email you if winter fog puts your connection at risk.
-            </p>
+    <ReflectiveCard
+      theme="light"
+      tint="#F8FBFF"
+      metalness={0.72}
+      roughness={0.24}
+      shine={1.25}
+      glare={0.8}
+      bevel={2.5}
+      enableTilt={false}
+      width="100%"
+      height="auto"
+      radius={22}
+      flush
+    >
+      <section className="p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/85 text-blue-600 shadow-sm ring-1 ring-sky-200/70">
+              <Bell className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">
+                Get a free warning before you leave home
+              </h3>
+              <p className="mt-0.5 max-w-xl text-sm text-slate-600">
+                We automatically re-check your train 12 hours, 6 hours, and 3 hours before departure
+                and email you if winter fog puts your connection at risk.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
       {/* Email Form */}
       {hasActiveJourney ? (
@@ -89,7 +102,7 @@ export function AlertWatchPanel({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address (e.g. anushka@gmail.com)"
+              placeholder="Enter your email address"
               className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -116,28 +129,28 @@ export function AlertWatchPanel({
           </StarBorder>
         </form>
       ) : (
-        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
+        <p className="mt-4 rounded-xl bg-white/75 px-4 py-3 text-xs text-slate-600 ring-1 ring-slate-200/70 backdrop-blur-sm">
           Check a journey above first, then enter your email here to activate pre-departure alerts.
         </p>
       )}
 
       {feedback && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/95 px-4 py-3 text-sm text-emerald-900">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
           <span>{feedback}</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/95 px-4 py-3 text-sm text-rose-800">
           {error}
         </div>
       )}
 
       {/* Saved Watched Trips */}
       {watchedJourneys.length > 0 && (
-        <div className="mt-6 border-t border-slate-100 pt-5">
-          <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">
+        <div className="mt-6 border-t border-slate-300/60 pt-5">
+          <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
             Your watched trips ({watchedJourneys.length})
           </h4>
           <div className="space-y-3">
@@ -158,7 +171,7 @@ export function AlertWatchPanel({
               return (
                 <div
                   key={trip.journey_id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white/80 px-4 py-3.5 backdrop-blur-sm"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -183,27 +196,23 @@ export function AlertWatchPanel({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <StarBorder
-                      type="button"
-                      theme="light"
-                      color="#0284C7"
-                      trailColor="#38BDF8"
-                      backgroundColor="#FFFFFF"
-                      textColor="#075985"
-                      borderColor="rgba(125, 211, 252, 0.7)"
+                    <FoldSend
+                      onSend={() => handlePreview(trip.journey_id)}
+                      label="Send Preview Email"
+                      pendingLabel="Sending"
+                      successLabel="Sent"
+                      retryLabel="Try again"
+                      background="#0369A1"
+                      color="#F8FAFC"
+                      successColor="#6EE7B7"
+                      errorColor="#FDA4AF"
+                      width={178}
+                      height={38}
                       radius={10}
-                      thickness={1.2}
-                      duration={4}
-                      glow={0.45}
-                      hover="lap"
-                      clickPulse={true}
-                      disabled={sendingId === trip.journey_id}
-                      onClick={() => handlePreview(trip.journey_id)}
-                      className="px-3 py-1.5 text-xs font-semibold"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      {sendingId === trip.journey_id ? 'Sending...' : 'Send Preview Email'}
-                    </StarBorder>
+                      foldDuration={460}
+                      flightDuration={560}
+                      resetDelay={2000}
+                    />
                     <StarBorder
                       type="button"
                       theme="light"
@@ -231,6 +240,7 @@ export function AlertWatchPanel({
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </ReflectiveCard>
   );
 }
