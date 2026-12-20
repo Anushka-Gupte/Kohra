@@ -2,6 +2,8 @@
 
 **North India Winter Train Delay Predictor & Missed-Connection Early Warning System on AWS**
 
+**Live App:** https://kohra.amplify.app/ *(Hosted on AWS Amplify · Serverless Backend in AWS `ap-south-1`)*
+
 > *It's December and North India's trains are running six hours late. Tell Kohra your journey and it warns you—before you leave home—which connection you are about to miss and what to take instead.*
 
 ---
